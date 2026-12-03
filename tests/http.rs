@@ -332,3 +332,90 @@ async fn settings_http_is_fail_closed_when_authorizer_missing() {
         .await
         .assert_forbidden();
 }
+
+#[tokio::test]
+async fn settings_service_provider_and_structured_json_content_type_work() {
+    let group = SettingsGroup::new(
+        "website",
+        1,
+        [(
+            "maintenance",
+            SettingsField::new(FieldKind::Boolean, false),
+        )],
+    )
+    .unwrap();
+
+    let app = Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_config(|config, _| {
+            let mut connection = ConnectionConfig::new("sqlite::memory:");
+            connection.max_connections = 1;
+            config.database.default = "app".into();
+            config.database.add_connection("app", connection);
+        })
+        .with_providers(move |providers| {
+            providers.add(
+                saola_admin::SettingsServiceProvider::new()
+                    .with_group(group)
+                    .unwrap(),
+            );
+        })
+        .with_auth(|auth, _| {
+            auth.session::<laravel::model::Users<TestUser>>();
+        })
+        .with_services(|app| {
+            app.instance(SettingsAuthorizer::<TestUser>::new(
+                |_, _| async { Ok(true) },
+                |_, _| async { Ok(true) },
+            ));
+        })
+        .with_routing(|routing, _| {
+            routing.web(|route| {
+                route.prefix("/api").group(|api| {
+                    mount_routes::<TestUser>(api);
+                });
+            });
+        })
+        .create();
+
+    let admin = app
+        .scope(async || {
+            db::transaction(async |tx| {
+                tx.schema()
+                    .create("users", |table| {
+                        table.id();
+                        table.string("name");
+                        table.string("email").unique();
+                        table.string("password");
+                        table.string("remember_token").nullable();
+                        table.timestamps();
+                    })
+                    .await?;
+                create_settings_table(tx).await
+            })
+            .await?;
+
+            create!(TestUser {
+                name: "Admin",
+                email: "admin@example.com",
+                password: "secret",
+            })
+            .await
+        })
+        .await
+        .unwrap();
+
+    app.put("/api/settings/website")
+        .acting_as(&admin)
+        .header("content-type", "application/+json")
+        .body(r#"{"revision":0,"patch":{"values":{"maintenance":true}}}"#)
+        .await
+        .assert_status(415);
+
+    app.put("/api/settings/website")
+        .acting_as(&admin)
+        .header("content-type", "application/vnd.saola+json; charset=utf-8")
+        .body(r#"{"revision":0,"patch":{"values":{"maintenance":true}}}"#)
+        .await
+        .assert_ok();
+}

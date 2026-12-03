@@ -232,14 +232,32 @@ async fn resolve_authorizer<U: 'static>() -> SettingsAuthorizer<U> {
 }
 
 fn is_json_content_type(request: &Request) -> bool {
-    let Some(raw) = request.header("content-type") else {
-        return false;
-    };
+    request.header("content-type").is_some_and(is_json_media_type)
+}
+
+fn is_json_media_type(raw: &str) -> bool {
     let media_type = raw.split(';').next().unwrap_or("").trim();
+    let bytes = media_type.as_bytes();
     media_type.eq_ignore_ascii_case("application/json")
-        || (media_type.len() > "application/+json".len()
-            && media_type[..12].eq_ignore_ascii_case("application/")
-            && media_type[media_type.len() - 5..].eq_ignore_ascii_case("+json"))
+        || (bytes.len() > b"application/+json".len()
+            && bytes[..12].eq_ignore_ascii_case(b"application/")
+            && bytes[bytes.len() - 5..].eq_ignore_ascii_case(b"+json"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_json_media_type;
+
+    #[test]
+    fn json_media_type_accepts_structured_json_and_never_panics_on_utf8() {
+        assert!(is_json_media_type("application/json"));
+        assert!(is_json_media_type("APPLICATION/JSON; charset=utf-8"));
+        assert!(is_json_media_type("application/vnd.saola+json; charset=utf-8"));
+        assert!(is_json_media_type("application/việt+json"));
+        assert!(!is_json_media_type("application/+json"));
+        assert!(!is_json_media_type("text/việt-nam"));
+        assert!(!is_json_media_type(""));
+    }
 }
 
 fn private_json<T: Serialize>(payload: T) -> Response {
