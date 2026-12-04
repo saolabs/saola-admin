@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
+repository = "https://github.com/saolabs/saola-admin"
+readme = "README.md"
+keywords = ["saola","laravel","settings","admin"]
+categories = ["web-programming"]
 description = "Versioned settings for Saola applications on Laravel for Rust"
 
 [lib]
@@ -28,3 +32,7 @@ tokio = { version = "1", features = ["macros"] }
 
 [lints.clippy]
 all = { level = "warn", priority = -1 }
+
+# docs.rs builds with default features; laravel-rust needs a database driver to compile.
+[package.metadata.docs.rs]
+features = ["database-sqlite"]
