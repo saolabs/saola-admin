@@ -1,14 +1,14 @@
 [package]
 name = "saola-admin"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
 repository = "https://github.com/saolabs/saola-admin"
 readme = "README.md"
-keywords = ["saola","laravel","settings","admin"]
+keywords = ["saola","laravel","settings","admin","crud"]
 categories = ["web-programming"]
-description = "Versioned settings for Saola applications on Laravel for Rust"
+description = "Admin building blocks for Saola on Laravel for Rust: versioned settings and a resource registry with JSON API, revisions, audit and bulk actions"
 
 [lib]
 name = "saola_admin"
@@ -21,13 +21,17 @@ database-mysql = ["laravel-rust/database-mysql"]
 database-sqlite = ["laravel-rust/database-sqlite"]
 
 [dependencies]
-laravel-rust = { version = "0.1", default-features = false, features = ["database"] }
+laravel-rust = { version = ">=0.1, <0.3", default-features = false, features = ["database"] }
+hex = "0.4"
+hmac = "0.12"
+regex = "1"
+sha2 = "0.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
 
 [dev-dependencies]
-laravel-rust = { version = "0.1", default-features = false, features = ["database-sqlite"] }
+laravel-rust = { version = ">=0.1, <0.3", default-features = false, features = ["database-sqlite"] }
 tokio = { version = "1", features = ["macros"] }
 
 [lints.clippy]

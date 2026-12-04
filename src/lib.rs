@@ -1,3 +1,4 @@
+pub mod resource;
 pub mod settings;
 
 use laravel::config::{Config, Env, Section};
@@ -72,6 +73,34 @@ impl ServiceProvider for SettingsServiceProvider {
 
         app.instance(self.registry.clone());
         app.instance(store);
+    }
+}
+
+#[derive(Debug, Clone, Section)]
+pub struct AdminResourceConfig {
+    #[env("APP_KEY", default = "")]
+    pub app_key: String,
+}
+
+/// Registers an [`AdminRegistry`] and the [`RevisionKey`] (from `APP_KEY`) in the container.
+#[derive(Debug, Clone, Default)]
+pub struct ResourceServiceProvider {
+    registry: resource::AdminRegistry,
+}
+
+impl ResourceServiceProvider {
+    pub fn new(registry: resource::AdminRegistry) -> Self { Self { registry } }
+}
+
+impl ServiceProvider for ResourceServiceProvider {
+    fn config(&self, config: &mut Config, env: &Env) {
+        config.discover(env!("CARGO_CRATE_NAME"), env);
+    }
+
+    fn register(&self, app: &mut Registrar) {
+        let key = app.config().section::<AdminResourceConfig>().app_key.clone();
+        app.instance(self.registry.clone());
+        app.instance(resource::RevisionKey::new(key));
     }
 }
 
