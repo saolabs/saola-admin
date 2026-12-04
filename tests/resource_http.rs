@@ -132,3 +132,51 @@ async fn resource_api_gates_operations_and_runs_uuid_crud() {
     // editors may not purge, in bulk either
     app.post(format!("{base}/bulk")).json(bulk("purge", &json!(items))).acting_as(&editor).await.assert_forbidden();
 }
+
+#[tokio::test]
+async fn record_guard_vetoes_single_records_and_bulk_items() {
+    let mut registry = AdminRegistry::new();
+    registry.register(Resource::new("categories", "categories", "Categories").uuid().timestamps().trash().field(Field::new("name", Kind::Text).required())).unwrap();
+    let reg = registry.clone();
+    let app = common::configure()
+        .with_auth(|auth, _| { auth.session::<laravel::model::Users<TestUser>>(); })
+        .with_services(move |app| {
+            app.instance(registry.clone());
+            app.instance(RevisionKey::new("test-key"));
+            app.instance(ResourceAuthorizer::<TestUser>::allow_all());
+            // a locked record cannot be changed or removed; nothing may be renamed to "Locked"
+            app.instance(saola_admin::resource::RecordGuard::<TestUser>::new(|_, _, _op, record, values| async move {
+                let renamed = values.and_then(|v| v.get("name").cloned()) == Some(json!("Locked"));
+                Ok(record["name"] != "Locked" && !renamed)
+            }));
+        })
+        .with_routing(move |routing, _| {
+            let reg = reg.clone();
+            routing.web(move |route| { route.prefix("/admin").group(|r| mount_routes::<TestUser>(r, &reg)); });
+        })
+        .create();
+    let user = app.scope(async || {
+        db::transaction(async |tx| {
+            create_resource_events_table(tx).await?;
+            tx.schema().create("users", |t| { t.id(); t.string("name"); t.string("email").unique(); t.string("password"); t.remember_token(); t.timestamps(); }).await?;
+            tx.schema().create("categories", |t| { t.uuid("id").primary(); t.string("name"); t.timestamps(); t.timestamp("deleted_at").nullable(); }).await
+        }).await?;
+        create!(TestUser { name: "E", email: "e@x.io", password: "pw" }).await
+    }).await.unwrap();
+
+    let base = "/admin/categories/_api";
+    let make = async |name: &str| {
+        let r = app.post(base).json(json!({"values": {"name": name}, "requestId": laravel::str::uuid().to_string()})).acting_as(&user).await;
+        r.assert_status(201);
+        (r.json()["data"]["id"].as_str().unwrap().to_owned(), r.json()["data"]["revision"].as_str().unwrap().to_owned())
+    };
+    let (open, rev) = make("Open").await;
+    let (locked, lrev) = make("Locked").await;
+    app.put(format!("{base}/{open}")).acting_as(&user).json(json!({"values": {"name": "Locked"}, "revision": rev})).await.assert_forbidden();
+    app.put(format!("{base}/{locked}")).acting_as(&user).json(json!({"values": {"name": "Free"}, "revision": lrev})).await.assert_forbidden();
+    app.delete(format!("{base}/{locked}?revision={lrev}")).acting_as(&user).await.assert_forbidden();
+    app.post(format!("{base}/bulk")).acting_as(&user)
+        .json(json!({"operation": "trash", "items": [{"id": open, "revision": rev}, {"id": locked, "revision": lrev}]})).await.assert_forbidden();
+    // the veto is all-or-nothing: the open record was not touched
+    app.delete(format!("{base}/{open}?revision={rev}")).acting_as(&user).await.assert_ok();
+}

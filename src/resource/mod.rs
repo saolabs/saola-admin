@@ -6,7 +6,7 @@ mod store;
 use std::collections::BTreeMap;
 
 pub mod http;
-pub use http::{Op, ResourceAuthorizer, mount_routes};
+pub use http::{Op, RecordGuard, ResourceAuthorizer, mount_routes};
 pub use audit::{Actor, RevisionKey, create_resource_events_table};
 pub use store::{Created, Transition, DynRow, ListQuery, ResourceStore};
 
