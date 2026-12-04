@@ -117,6 +117,7 @@ impl ResourceStore {
         }
         let mut vals = self.writable(r, input, true)?;
         self.check_unique(r, input, None).await?;
+        Self::cross(r, input.clone())?;
         if r.timestamps { let now = laravel::now(); vals = vals.set("created_at", now.clone()).set("updated_at", now); }
         self.atomic(async || {
             let id = if r.uuid {
@@ -135,6 +136,11 @@ impl ResourceStore {
     pub async fn update(&self, r: &Resource, id: &str, revision: &str, input: &Map<String, Value>, actor: &Actor) -> Result<(), AdminError> {
         let mut vals = self.writable(r, input, false)?;
         self.check_unique(r, input, Some(id)).await?;
+        if r.validate.is_some() {
+            let mut merged = self.row(r, id).await?.0;
+            merged.extend(input.clone());
+            Self::cross(r, merged)?;
+        }
         if r.timestamps { vals = vals.set("updated_at", laravel::now()); }
         self.atomic(async || {
             let row = self.current(r, id, revision).await?;
@@ -288,6 +294,13 @@ impl ResourceStore {
             }
         }
         if errors.is_empty() { Ok(vals) } else { Err(AdminError::Validation(errors)) }
+    }
+
+    fn cross(r: &Resource, merged: Map<String, Value>) -> Result<(), AdminError> {
+        match r.validate.map(|f| f(&merged)) {
+            Some(errors) if !errors.is_empty() => Err(AdminError::Validation(errors)),
+            _ => Ok(()),
+        }
     }
 
     async fn check_unique(&self, r: &Resource, input: &Map<String, Value>, ignore: Option<&str>) -> Result<(), AdminError> {

@@ -81,3 +81,51 @@ fn validates_registry_defaults_and_rejects_duplicate_groups() {
     registry.register(group.clone()).unwrap();
     assert!(matches!(registry.register(group), Err(SettingsError::DuplicateGroup(_))));
 }
+
+#[tokio::test]
+async fn secret_fields_are_stored_encrypted_and_never_read_back() {
+    let app = Application::configure()
+        .for_testing(env!("CARGO_MANIFEST_DIR"))
+        .with_config(|config, _| {
+            let mut connection = ConnectionConfig::new("sqlite::memory:");
+            connection.max_connections = 1;
+            config.database.default = "app".into();
+            config.database.add_connection("app", connection);
+        })
+        .create();
+    let store = SettingsStore::new(["vi"], "vi").unwrap();
+    let group = SettingsGroup::new(
+        "mail",
+        1,
+        [
+            ("host", SettingsField::new(FieldKind::Text { max_length: 100 }, "")),
+            ("password", SettingsField::new(FieldKind::Secret { max_length: 100 }, "")),
+        ],
+    )
+    .unwrap();
+    let mut public_secret = SettingsField::new(FieldKind::Secret { max_length: 10 }, "");
+    public_secret.public = true;
+    assert!(SettingsGroup::new("bad", 1, [("token", public_secret)]).is_err());
+
+    app.scope(async || {
+        db::transaction(async |tx| create_settings_table(tx).await).await.unwrap();
+        assert!(!store.read(&group).await.unwrap().values.contains_key("password"));
+
+        let patch: SettingsPatch = serde_json::from_value(json!({"values":{"host":"smtp.example.com","password":"s3cret"}})).unwrap();
+        let updated = store.update(&group, 0, patch).await.unwrap();
+        assert_eq!(updated.values["password"], "", "stored secret shows as present but empty");
+        assert_eq!(store.read(&group).await.unwrap().values["password"], "");
+        assert_eq!(store.secret(&group, "password").await.unwrap().as_deref(), Some("s3cret"));
+        assert_eq!(store.values(&group, None, false).await.unwrap()["password"], "s3cret");
+        assert!(store.secret(&group, "host").await.is_err(), "only Secret fields can be decrypted");
+
+        let raw: (String,) = db::table("saola_settings").select(("document",)).first::<(String,)>().await.unwrap().unwrap();
+        assert!(!raw.0.contains("s3cret"), "ciphertext only at rest");
+
+        let clear: SettingsPatch = serde_json::from_value(json!({"values":{"password":""}})).unwrap();
+        let cleared = store.update(&group, 1, clear).await.unwrap();
+        assert!(!cleared.values.contains_key("password"));
+        assert_eq!(store.secret(&group, "password").await.unwrap(), None);
+    })
+    .await;
+}

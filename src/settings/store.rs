@@ -4,7 +4,7 @@ use laravel::db::{self, AnyTransaction, col, values};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
-use super::{SettingsError, SettingsGroup};
+use super::{FieldKind, SettingsError, SettingsGroup};
 
 const TABLE: &str = "saola_settings";
 type Fields = BTreeMap<String, Value>;
@@ -92,9 +92,26 @@ impl SettingsStore {
         Ok(Self { locales, default_locale })
     }
 
+    /// The document as a client may see it: a stored secret shows as an empty string (present but
+    /// unreadable), an unset one is absent.
     pub async fn read(&self, group: &SettingsGroup) -> Result<SettingsDocument, SettingsError> {
         let (revision, stored) = self.load(group).await?.unwrap_or_default();
-        Ok(self.project(group, revision, stored))
+        Ok(self.project(group, revision, stored, true))
+    }
+
+    async fn read_unmasked(&self, group: &SettingsGroup) -> Result<SettingsDocument, SettingsError> {
+        let (revision, stored) = self.load(group).await?.unwrap_or_default();
+        Ok(self.project(group, revision, stored, false))
+    }
+
+    /// Server-side only: the decrypted value of a `Secret` field, or `None` when unset or unreadable
+    /// (for example after `APP_KEY` changed).
+    pub async fn secret(&self, group: &SettingsGroup, key: &str) -> Result<Option<String>, SettingsError> {
+        if !group.fields.get(key).is_some_and(|field| matches!(field.kind, FieldKind::Secret { .. })) {
+            return Err(SettingsError::InvalidPatch(format!("values.{key}")));
+        }
+        let doc = self.read_unmasked(group).await?;
+        Ok(doc.values.get(key).and_then(Value::as_str).filter(|text| !text.is_empty()).and_then(|text| laravel::crypt::decrypt_string(text).ok()))
     }
 
     pub async fn update(
@@ -111,7 +128,16 @@ impl SettingsStore {
             return Err(SettingsError::Conflict);
         }
         let next_revision = revision.checked_add(1).ok_or(SettingsError::Conflict)?;
-        stored.values.extend(patch.values);
+        let mut incoming = patch.values;
+        for (key, value) in &mut incoming {
+            if !group.fields.get(key).is_some_and(|field| matches!(field.kind, FieldKind::Secret { .. })) {
+                continue;
+            }
+            if let Some(text) = value.as_str().filter(|text| !text.is_empty()) {
+                *value = Value::String(laravel::crypt::encrypt_string(text).map_err(|e| SettingsError::InvalidPatch(e.to_string()))?);
+            }
+        }
+        stored.values.extend(incoming);
         for (locale, fields) in patch.localized {
             stored.localized.entry(locale).or_default().extend(fields);
         }
@@ -138,7 +164,7 @@ impl SettingsStore {
         if changed != 1 {
             return Err(SettingsError::Conflict);
         }
-        Ok(self.project(group, next_revision, stored))
+        Ok(self.project(group, next_revision, stored, true))
     }
 
     pub async fn values(
@@ -147,7 +173,7 @@ impl SettingsStore {
         locale: Option<&str>,
         public_only: bool,
     ) -> Result<BTreeMap<String, Value>, SettingsError> {
-        let doc = self.read(group).await?;
+        let doc = self.read_unmasked(group).await?;
         let locale = locale.unwrap_or(&self.default_locale);
         if !doc.content_locales.is_empty() && !self.locales.contains(locale) {
             return Err(SettingsError::UnsupportedLocale(locale.into()));
@@ -168,7 +194,13 @@ impl SettingsStore {
             } else {
                 doc.values.get(key)
             };
-            values.insert(key.clone(), stored.unwrap_or(&field.default).clone());
+            let value = match (&field.kind, stored) {
+                (FieldKind::Secret { .. }, Some(Value::String(text))) if !text.is_empty() => laravel::crypt::decrypt_string(text)
+                    .map(Value::String)
+                    .unwrap_or_else(|_| field.default.clone()),
+                (_, stored) => stored.unwrap_or(&field.default).clone(),
+            };
+            values.insert(key.clone(), value);
         }
         Ok(values)
     }
@@ -207,8 +239,19 @@ impl SettingsStore {
         Ok(())
     }
 
-    fn project(&self, group: &SettingsGroup, revision: i64, mut stored: StoredDocument) -> SettingsDocument {
+    fn project(&self, group: &SettingsGroup, revision: i64, mut stored: StoredDocument, mask: bool) -> SettingsDocument {
         stored.values.retain(|key, _| group.fields.get(key).is_some_and(|field| !field.localized));
+        if mask {
+            stored.values.retain(|key, value| {
+                let secret = group.fields.get(key).is_some_and(|field| matches!(field.kind, FieldKind::Secret { .. }));
+                !secret || value.as_str().is_some_and(|text| !text.is_empty())
+            });
+            for (key, value) in &mut stored.values {
+                if group.fields.get(key).is_some_and(|field| matches!(field.kind, FieldKind::Secret { .. })) {
+                    *value = Value::String(String::new());
+                }
+            }
+        }
         stored.localized.retain(|locale, fields| {
             fields.retain(|key, _| group.fields.get(key).is_some_and(|field| field.localized));
             self.locales.contains(locale) && !fields.is_empty()

@@ -9,6 +9,10 @@ use super::SettingsError;
 #[derive(Debug, Clone)]
 pub enum FieldKind {
     Text { max_length: usize },
+    /// Write-only text (SMTP password, API token): stored encrypted, never sent back to a client;
+    /// the server reads it with `SettingsStore::values` or `SettingsStore::secret`.
+    /// Must be neither localized nor public.
+    Secret { max_length: usize },
     Boolean,
     Integer { min: i64, max: i64 },
     Select { options: Vec<String> },
@@ -18,6 +22,10 @@ pub enum FieldKind {
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum FieldKindSchema {
     Text {
+        #[serde(rename = "maxLength")]
+        max_length: usize,
+    },
+    Secret {
         #[serde(rename = "maxLength")]
         max_length: usize,
     },
@@ -76,6 +84,9 @@ impl SettingsField {
             FieldKind::Text { max_length } => FieldKindSchema::Text {
                 max_length: *max_length,
             },
+            FieldKind::Secret { max_length } => FieldKindSchema::Secret {
+                max_length: *max_length,
+            },
             FieldKind::Boolean => FieldKindSchema::Boolean,
             FieldKind::Integer { min, max } => FieldKindSchema::Integer {
                 min: *min,
@@ -97,6 +108,10 @@ impl SettingsField {
     pub(super) fn accepts(&self, value: &Value) -> bool {
         match &self.kind {
             FieldKind::Text { max_length } => {
+                (1..=16_384).contains(max_length)
+                    && value.as_str().is_some_and(|text| text.chars().count() <= *max_length)
+            }
+            FieldKind::Secret { max_length } => {
                 (1..=16_384).contains(max_length)
                     && value.as_str().is_some_and(|text| text.chars().count() <= *max_length)
             }
@@ -132,7 +147,11 @@ impl SettingsGroup {
         let mut group = Self { key, version, fields: BTreeMap::new() };
         for (name, field) in fields {
             let name = name.into();
-            if !valid_key(&name, false) || !field.accepts(&field.default) {
+            let secret = matches!(field.kind, FieldKind::Secret { .. });
+            if !valid_key(&name, false)
+                || !field.accepts(&field.default)
+                || (secret && (field.localized || field.public))
+            {
                 return Err(SettingsError::InvalidSchema(name));
             }
             match group.fields.entry(name) {

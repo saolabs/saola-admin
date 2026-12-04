@@ -62,13 +62,16 @@ pub struct Resource {
     /// Maintain `created_at` / `updated_at`.
     pub timestamps: bool,
     pub default_sort: (String, bool),
+    /// Rules across fields, run on create and update with the record as it would be after the write (stored values + input).
+    /// Returns `(field, message)` per failure.
+    pub validate: Option<fn(&serde_json::Map<String, serde_json::Value>) -> Vec<(String, String)>>,
 }
 
 impl Resource {
     pub fn new(name: &str, table: &str, label: &str) -> Self {
         Self {
             name: name.into(), table: table.into(), label: label.into(), module: String::new(),
-            fields: Vec::new(), per_page: 20, trash: false, uuid: false, timestamps: false, default_sort: ("id".into(), false),
+            fields: Vec::new(), per_page: 20, trash: false, uuid: false, timestamps: false, default_sort: ("id".into(), false), validate: None,
         }
     }
     pub fn module(mut self, m: &str) -> Self { self.module = m.into(); self }
@@ -77,6 +80,7 @@ impl Resource {
     pub fn uuid(mut self) -> Self { self.uuid = true; self }
     pub fn timestamps(mut self) -> Self { self.timestamps = true; self }
     pub fn per_page(mut self, n: u64) -> Self { self.per_page = n.clamp(1, 200); self }
+    pub fn validate(mut self, f: fn(&serde_json::Map<String, serde_json::Value>) -> Vec<(String, String)>) -> Self { self.validate = Some(f); self }
     pub fn sort_by(mut self, col: &str, asc: bool) -> Self { self.default_sort = (col.into(), asc); self }
     pub fn get(&self, name: &str) -> Option<&Field> { self.fields.iter().find(|f| f.name == name) }
 }
