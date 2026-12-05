@@ -131,6 +131,8 @@ pub struct SettingsGroup {
     pub(super) key: String,
     pub(super) version: i32,
     pub(super) fields: BTreeMap<String, SettingsField>,
+    /// Thứ tự khai báo, để form hiển thị đúng thứ tự tác giả sắp (BTreeMap sẽ xếp theo bảng chữ cái).
+    pub(super) order: Vec<String>,
 }
 
 impl SettingsGroup {
@@ -144,9 +146,9 @@ impl SettingsGroup {
             return Err(SettingsError::InvalidSchema(key));
         }
 
-        let mut group = Self { key, version, fields: BTreeMap::new() };
+        let mut group = Self { key, version, fields: BTreeMap::new(), order: Vec::new() };
         for (name, field) in fields {
-            let name = name.into();
+            let name: String = name.into();
             let secret = matches!(field.kind, FieldKind::Secret { .. });
             if !valid_key(&name, false)
                 || !field.accepts(&field.default)
@@ -155,7 +157,7 @@ impl SettingsGroup {
                 return Err(SettingsError::InvalidSchema(name));
             }
             match group.fields.entry(name) {
-                Entry::Vacant(entry) => { entry.insert(field); }
+                Entry::Vacant(entry) => { group.order.push(entry.key().clone()); entry.insert(field); }
                 Entry::Occupied(entry) => return Err(SettingsError::InvalidSchema(entry.key().clone())),
             }
         }
@@ -171,6 +173,11 @@ impl SettingsGroup {
 
     pub fn version(&self) -> i32 {
         self.version
+    }
+
+    /// Các trường theo thứ tự khai báo.
+    pub fn ordered_fields(&self) -> impl Iterator<Item = (&String, &SettingsField)> {
+        self.order.iter().filter_map(|k| self.fields.get_key_value(k))
     }
 
     pub fn fields(&self) -> &BTreeMap<String, SettingsField> {

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.1
+- Trang Cài đặt hiển thị các trường theo thứ tự khai báo trong `SettingsGroup::new` (trước đây xếp theo bảng chữ cái do `BTreeMap`). Thêm `SettingsGroup::ordered_fields()`.
+
 ## 0.2.0
 - Gói kèm nguồn giao diện `resources/saola/admin` (theme Classic và Material, `app/`, `build/`), cùng cấu trúc với gói PHP `saola/admin`. Project biên dịch nguồn này qua `scripts/build-sao.sh` và ghi đè từng view theo cùng đường dẫn; không chép vào repo.
 - Thêm `panel`: `AdminHost` (điểm nối project), `shell`/`page`/`home`/`settings_show`, `MenuEntry`, `SettingsEntry`, `Account`, `Locales`. Cùng hợp đồng JSON với `PanelData` của gói PHP; project vn360plus-rust đã chuyển sang dùng.

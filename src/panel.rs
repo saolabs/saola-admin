@@ -353,7 +353,7 @@ pub async fn settings_show<H: AdminHost>(host: &H, user: &H::User, group: &str, 
     let localized_group = g.has_localized_fields();
     let locale = if !localized_group { String::new() } else if doc.content_locales.contains(&query.content_locale) { query.content_locale.clone() } else { doc.default_locale.clone() };
     let mut fields = Vec::new();
-    for (name, field) in g.fields() {
+    for (name, field) in g.ordered_fields() {
         let (kind, max_length, min, max, options) = match &field.kind {
             FieldKind::Text { max_length } => ("text", *max_length as i64, Value::from(""), Value::from(""), vec![]),
             FieldKind::Secret { max_length } => ("secret", *max_length as i64, Value::from(""), Value::from(""), vec![]),
