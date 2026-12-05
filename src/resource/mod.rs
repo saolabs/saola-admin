@@ -71,13 +71,16 @@ impl Resource {
     pub fn new(name: &str, table: &str, label: &str) -> Self {
         Self {
             name: name.into(), table: table.into(), label: label.into(), module: String::new(),
-            fields: Vec::new(), per_page: 20, trash: false, uuid: false, timestamps: false, default_sort: ("id".into(), false), validate: None,
+            fields: Vec::new(), per_page: 20, trash: false, uuid: true, timestamps: false, default_sort: ("id".into(), false), validate: None,
         }
     }
     pub fn module(mut self, m: &str) -> Self { self.module = m.into(); self }
     pub fn field(mut self, f: Field) -> Self { self.fields.push(f); self }
     pub fn trash(mut self) -> Self { self.trash = true; self }
+    /// Ids are UUIDs by default; kept for callers that spell it out.
     pub fn uuid(mut self) -> Self { self.uuid = true; self }
+    /// Opt out for a legacy table with integer ids.
+    pub fn int_id(mut self) -> Self { self.uuid = false; self }
     pub fn timestamps(mut self) -> Self { self.timestamps = true; self }
     pub fn per_page(mut self, n: u64) -> Self { self.per_page = n.clamp(1, 200); self }
     pub fn validate(mut self, f: fn(&serde_json::Map<String, serde_json::Value>) -> Vec<(String, String)>) -> Self { self.validate = Some(f); self }

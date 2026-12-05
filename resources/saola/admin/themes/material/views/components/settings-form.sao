@@ -1,0 +1,139 @@
+<script setup lang="ts">
+    @vars(editor: any = {})
+    @state(fields: any[] = editor['fields'], busy: boolean = false, dirty: boolean = false, canSave: boolean = false, canUpdate: boolean = editor['canUpdate'], errors: any = {}, mediaOpen: boolean = false, fieldEpoch: number = 0, mailTestBusy: boolean = false)
+
+    const {selectMedia, closeMedia} = App.Admin.controllers.settings($view, () => ({editor}));
+</script>
+
+<template>
+    <div @class({'sa-admin-settings-layout': true, 'has-nav': editor['tabs'].length > 1})>
+    @if(editor['tabs'].length > 1)
+        <nav id="settings-group-navigation" class="card sa-admin-settings-nav" aria-label="{{ __('admin.settings.groups') }}">
+            <div class="nav nav-pills flex-column">
+            @foreach(editor['tabs'] as group)
+                @key(group['key'])
+                <a href="{{ group['url'] }}" @class({'nav-link': true, 'active': group['key'] === editor['group']}) aria-current="{{ group['key'] === editor['group'] ? 'page' : 'false' }}">{{ text(group['titleKey']) }}</a>
+            @endforeach
+            </div>
+        </nav>
+    @endif
+    <section class="card sa-admin-card">
+        <form data-settings-group="{{ editor['group'] }}" action="{{ editor['endpoint'] }}" method="post" @submit.prevent(save())>
+            <input type="hidden" name="_token" value="{{ editor['csrfToken'] }}">
+            <input type="hidden" name="_method" value="PUT">
+            @if(editor['localizedGroup'])
+            <div class="sa-admin-form-toolbar">
+                <label for="settings-content-locale">{{ __('admin.settings.content_locale') }}</label>
+                <select class="form-select" id="settings-content-locale" @disabled(busy) @change(changeContentLocale($event))>
+                    @foreach(editor['document']['contentLocales'] as code)
+                        <option value="{{ code }}" @selected(code === editor['contentLocale'])>{{ code }}</option>
+                    @endforeach
+                </select>
+            </div>
+            @else
+                <div class="sa-admin-form-toolbar"><span class="text-muted small sa-admin-muted">{{ __('admin.settings.shared') }}</span></div>
+            @endif
+            @if(!canUpdate)
+                <p class="text-muted text-center p-4 sa-admin-empty">{{ __('admin.settings.read_only') }}</p>
+            @endif
+            @foreach([fieldEpoch] as epoch)
+            @key(epoch)
+            <fieldset class="sa-admin-form-fieldset" @disabled(busy || !canUpdate)>
+                <legend class="visually-hidden sa-admin-visually-hidden">{{ text(editor['titleKey']) }}</legend>
+                <div class="sa-admin-form-fields sa-admin-settings-fields">
+                @foreach(fields as field)
+                    @key(field['key'])
+                    <div @class({'sa-admin-form-field', 'sa-admin-field-wide': field['type'] === 'textarea' || field['type'] === 'richtext'})>
+                        <label for="setting-{{ field['key'] }}">{{ text(field['labelKey']) }}
+                            @if(editor['localizedGroup'] && !field['localized'])
+                                <span class="sa-admin-field-scope">{{ __('admin.settings.shared_short') }}</span>
+                            @endif
+                        </label>
+                        @if(field['media'] && editor['mediaEditor'])
+                            <div class="sa-admin-media-field">
+                                <button class="sa-admin-media-thumb" type="button" title="{{ __('admin.media.choose') }}" aria-label="{{ __('admin.media.choose') }}" @click(openMedia(field['key']))>
+                                    @if(field['value'] !== '')
+                                        <img src="{{ field['value'] }}" alt="{{ text(field['labelKey']) }}">
+                                    @else
+                                        <span class="sa-admin-media-thumb-empty"><i class="ri-image-add-line" aria-hidden="true"></i></span>
+                                    @endif
+                                </button>
+                                <div class="sa-admin-media-field-body">
+                                    <input class="form-control" id="setting-{{ field['key'] }}" type="text" readonly value="{{ field['value'] }}" placeholder="{{ (field['placeholderKey'] ? text(field['placeholderKey']) : '') }}" aria-label="{{ text(field['labelKey']) }}">
+                                    <div class="sa-admin-media-field-actions">
+                                        <button class="btn btn-soft-primary btn-sm" type="button" @click(openMedia(field['key']))><i class="ri-gallery-line align-bottom me-1" aria-hidden="true"></i>{{ __('admin.media.choose') }}</button>
+                                        <button class="btn btn-light btn-sm" type="button" @disabled(field['value'] === '') @click(clearMedia(field['key']))><i class="ri-delete-bin-line align-bottom me-1" aria-hidden="true"></i>{{ __('admin.media.remove') }}</button>
+                                    </div>
+                                </div>
+                            </div>
+                        @elseif(field['type'] === 'boolean')
+                            <div class="form-check form-switch form-switch-md">
+                                <input class="form-check-input" id="setting-{{ field['key'] }}" name="{{ field['key'] }}" aria-invalid="{{ (errors[field['key']] ?? '') ? 'true' : 'false' }}" type="checkbox" role="switch" aria-describedby="error-{{ field['key'] }}" @checked(field['value'] === true) @change(changeCheckbox(field['key'], $event))>
+                            </div>
+                        @elseif(field['type'] === 'richtext')
+                            <div class="sa-admin-rich">
+                                <div class="sa-admin-rich-toolbar" role="toolbar" aria-label="{{ __('admin.settings.rich.label') }}" @mousedown.prevent>
+                                    <button class="btn btn-sm btn-light" type="button" title="{{ __('admin.settings.rich.bold') }}" aria-label="{{ __('admin.settings.rich.bold') }}" @click(richCommand(field['key'], 'bold'))><i class="ri-bold" aria-hidden="true"></i></button>
+                                    <button class="btn btn-sm btn-light" type="button" title="{{ __('admin.settings.rich.italic') }}" aria-label="{{ __('admin.settings.rich.italic') }}" @click(richCommand(field['key'], 'italic'))><i class="ri-italic" aria-hidden="true"></i></button>
+                                    <button class="btn btn-sm btn-light" type="button" title="{{ __('admin.settings.rich.underline') }}" aria-label="{{ __('admin.settings.rich.underline') }}" @click(richCommand(field['key'], 'underline'))><i class="ri-underline" aria-hidden="true"></i></button>
+                                    <span class="sa-admin-rich-sep" aria-hidden="true"></span>
+                                    <button class="btn btn-sm btn-light" type="button" title="{{ __('admin.settings.rich.bullets') }}" aria-label="{{ __('admin.settings.rich.bullets') }}" @click(richCommand(field['key'], 'insertUnorderedList'))><i class="ri-list-unordered" aria-hidden="true"></i></button>
+                                    <button class="btn btn-sm btn-light" type="button" title="{{ __('admin.settings.rich.numbers') }}" aria-label="{{ __('admin.settings.rich.numbers') }}" @click(richCommand(field['key'], 'insertOrderedList'))><i class="ri-list-ordered" aria-hidden="true"></i></button>
+                                    <span class="sa-admin-rich-sep" aria-hidden="true"></span>
+                                    <button class="btn btn-sm btn-light" type="button" title="{{ __('admin.settings.rich.link') }}" aria-label="{{ __('admin.settings.rich.link') }}" @click(richLink(field['key']))><i class="ri-link" aria-hidden="true"></i></button>
+                                    <button class="btn btn-sm btn-light" type="button" title="{{ __('admin.settings.rich.unlink') }}" aria-label="{{ __('admin.settings.rich.unlink') }}" @click(richCommand(field['key'], 'unlink'))><i class="ri-link-unlink" aria-hidden="true"></i></button>
+                                    <button class="btn btn-sm btn-light" type="button" title="{{ __('admin.settings.rich.clear') }}" aria-label="{{ __('admin.settings.rich.clear') }}" @click(richCommand(field['key'], 'removeFormat'))><i class="ri-format-clear" aria-hidden="true"></i></button>
+                                </div>
+                                <div class="sa-admin-rich-body form-control" id="setting-{{ field['key'] }}" data-rich-body="{{ field['key'] }}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="{{ text(field['labelKey']) }}" aria-invalid="{{ (errors[field['key']] ?? '') ? 'true' : 'false' }}" aria-describedby="hint-{{ field['key'] }} error-{{ field['key'] }}" data-placeholder="{{ (field['placeholderKey'] ? text(field['placeholderKey']) : '') }}" @input(changeRich(field['key'], $event)) @paste(pastePlain($event))></div>
+                            </div>
+                        @elseif(field['type'] === 'textarea')
+                            <textarea class="form-control" id="setting-{{ field['key'] }}" placeholder="{{ field['inherited'] ? field['inherited'] : (field['placeholderKey'] ? text(field['placeholderKey']) : '') }}" name="{{ field['key'] }}" aria-invalid="{{ (errors[field['key']] ?? '') ? 'true' : 'false' }}" rows="3" maxlength="{{ field['maxLength'] }}" aria-describedby="hint-{{ field['key'] }} error-{{ field['key'] }}" @input(changeText(field['key'], $event))>{{ field['value'] }}</textarea>
+                        @elseif(field['type'] === 'select')
+                            <select class="form-select" id="setting-{{ field['key'] }}" name="{{ field['key'] }}" aria-invalid="{{ (errors[field['key']] ?? '') ? 'true' : 'false' }}" aria-describedby="error-{{ field['key'] }}" @change(changeText(field['key'], $event))>
+                                @foreach(field['options'] as option)
+                                    <option value="{{ option['value'] }}" @selected(option['value'] === field['value'])>{{ option['label'] }}</option>
+                                @endforeach
+                            </select>
+                        @elseif(field['type'] === 'integer')
+                            <input class="form-control" id="setting-{{ field['key'] }}" name="{{ field['key'] }}" aria-invalid="{{ (errors[field['key']] ?? '') ? 'true' : 'false' }}" type="number" placeholder="{{ (field['placeholderKey'] ? text(field['placeholderKey']) : '') }}" step="1" min="{{ field['min'] }}" max="{{ field['max'] }}" value="{{ field['value'] }}" aria-describedby="hint-{{ field['key'] }} error-{{ field['key'] }}" @input(changeNumber(field['key'], $event))>
+                        @else
+                            <input class="form-control" id="setting-{{ field['key'] }}" name="{{ field['key'] }}" aria-invalid="{{ (errors[field['key']] ?? '') ? 'true' : 'false' }}" type="{{ field['type'] === 'secret' ? 'password' : 'text' }}" autocomplete="{{ field['type'] === 'secret' ? 'new-password' : 'off' }}" placeholder="{{ field['type'] === 'secret' && field['present'] ? '••••••••' : (field['inherited'] ? field['inherited'] : (field['placeholderKey'] ? text(field['placeholderKey']) : '')) }}" inputmode="{{ field['type'] === 'url' ? 'url' : 'text' }}" maxlength="{{ field['maxLength'] }}" value="{{ field['value'] }}" aria-describedby="hint-{{ field['key'] }} error-{{ field['key'] }}" @input(changeText(field['key'], $event))>
+                        @endif
+                        <small id="hint-{{ field['key'] }}">
+                            @if(field['localized'] && !field['present'] && (field['inherited'] || field['value'] !== ''))
+                                {{ __('admin.settings.fallback') }}
+                            @endif
+                        </small>
+                        @if(errors[field['key']] ?? '')
+                            <p id="error-{{ field['key'] }}" class="invalid-feedback d-block sa-admin-field-error" role="alert">{{ text(errors[field['key']]) }}</p>
+                        @endif
+                    </div>
+                @endforeach
+                </div>
+            </fieldset>
+            @endforeach
+            <div class="sa-admin-form-actions">
+                <button class="btn btn-primary" id="settings-save" type="submit" @disabled(!canSave)><i class="ri-save-line align-bottom me-1" aria-hidden="true"></i>{{ busy ? text('admin.settings.saving') : text('admin.settings.save') }}</button>
+                <button class="btn btn-light" id="settings-discard" type="button" @disabled(busy || !dirty) @click(discard())><i class="ri-arrow-go-back-line align-bottom me-1" aria-hidden="true"></i>{{ __('admin.settings.discard') }}</button>
+                <button class="btn btn-light" id="settings-reload" type="button" @disabled(busy || dirty) @click(reload())><i class="ri-refresh-line align-bottom me-1" aria-hidden="true"></i>{{ __('admin.settings.reload') }}</button>
+            </div>
+        </form>
+        @if(editor['mailTestEndpoint'] && canUpdate)
+            <form action="{{ editor['mailTestEndpoint'] }}" method="post" class="sa-admin-mail-test" @submit.prevent(sendMailTest($event))>
+                <input type="hidden" name="_token" value="{{ editor['csrfToken'] }}">
+                <label for="mail-test-recipient">{{ __('admin.mail.recipient') }}</label>
+                <input class="form-control" id="mail-test-recipient" name="recipient" type="email" autocomplete="email" maxlength="254" required>
+                <button class="btn btn-light" type="submit" @disabled(dirty || busy || mailTestBusy)>{{ mailTestBusy ? text('admin.mail.test_sending') : text('admin.mail.test_send') }}</button>
+                @if(dirty)
+                    <small>{{ __('admin.mail.test_save_first') }}</small>
+                @endif
+            </form>
+        @endif
+    </section>
+    </div>
+    @if(mediaOpen)
+        <div class="sa-admin-media-overlay">
+            @include(__base__ + 'components.media-library', {editor: editor['mediaEditor'], picker: true, imageOnly: true, onSelect: selectMedia, onClose: closeMedia})
+        </div>
+    @endif
+</template>

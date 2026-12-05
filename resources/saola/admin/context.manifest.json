@@ -1,0 +1,16 @@
+{
+    "package": "saola-admin",
+    "context": "admin",
+    "contract": 1,
+    "defaultTheme": "classic",
+    "themes": ["classic", "material"],
+    "renderers": {
+        "resource": "components.resource",
+        "manager": "components.manager",
+        "shell": "layouts.shell",
+        "settings": "components.settings-form",
+        "languages": "components.languages",
+        "media": "components.media-library",
+        "input": "components.input"
+    }
+}

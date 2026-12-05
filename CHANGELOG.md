@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+- Gói kèm nguồn giao diện `resources/saola/admin` (theme Classic và Material, `app/`, `build/`), cùng cấu trúc với gói PHP `saola/admin`. Project biên dịch nguồn này qua `scripts/build-sao.sh` và ghi đè từng view theo cùng đường dẫn; không chép vào repo.
+- Thêm `panel`: `AdminHost` (điểm nối project), `shell`/`page`/`home`/`settings_show`, `MenuEntry`, `SettingsEntry`, `Account`, `Locales`. Cùng hợp đồng JSON với `PanelData` của gói PHP; project vn360plus-rust đã chuyển sang dùng.
+- Thêm `media` và `language` (handler + logic, generic theo `AdminHost`), cùng hợp đồng JSON/bảng với gói PHP. Phụ thuộc mới: `saola-kit` (feature `i18n`), `image`, `getrandom`.
+- Thêm `manager`: engine trang danh sách/biểu mẫu (`Def`, `Col`, `Fld`, `list_page/create_page/edit_page`, `api_create/api_update/api_bulk/api_state`) cùng các hook `AdminHost` để project cung cấp định nghĩa và phần ghi.
+- `Cargo.toml`: `include` thêm `resources/**`.
+
 ## 0.1.3
 - Added `Resource::validate(fn(&Map) -> Vec<(field, message)>)`: cross-field rules run on create and update against the record as it would be after the write.
 - Added `FieldKind::Secret` (write-only settings field, e.g. SMTP password): stored encrypted with `laravel::crypt`, shown to clients as an empty string when set and absent when unset, read server-side with `SettingsStore::secret` / `SettingsStore::values`. Must be neither localized nor public.

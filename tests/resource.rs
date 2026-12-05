@@ -11,7 +11,7 @@ fn obj(v: Value) -> Map<String, Value> { v.as_object().unwrap().clone() }
 
 #[tokio::test]
 async fn registry_declares_menu_routes_and_store_runs_crud() {
-    let categories = Resource::new("categories", "categories", "Danh mục").module("catalog").trash().per_page(2)
+    let categories = Resource::new("categories", "categories", "Danh mục").int_id().module("catalog").trash().per_page(2)
         .field(Field::new("name", Kind::Text).required().searchable().sortable())
         .field(Field::new("active", Kind::Bool))
         .field(Field::new("secret", Kind::Text).hidden().readonly());
@@ -76,7 +76,7 @@ async fn registry_declares_menu_routes_and_store_runs_crud() {
 
 #[tokio::test]
 async fn rules_collect_errors_and_unique_ignores_the_record_itself() {
-    let r = Resource::new("tags", "tags", "Tags")
+    let r = Resource::new("tags", "tags", "Tags").int_id()
         .field(Field::new("name", Kind::Text).required().max(5))
         .field(Field::new("slug", Kind::Text).regex("^[a-z0-9]+(?:-[a-z0-9]+)*$").unique())
         .field(Field::new("rank", Kind::Int).min(0).max(9));
@@ -107,7 +107,7 @@ async fn rules_collect_errors_and_unique_ignores_the_record_itself() {
 
 #[tokio::test]
 async fn revisions_guard_writes_and_every_mutation_is_audited_and_create_is_idempotent() {
-    let r = Resource::new("notes", "notes", "Notes").trash()
+    let r = Resource::new("notes", "notes", "Notes").int_id().trash()
         .field(Field::new("title", Kind::Text).required().unique());
     let app = common::configure()
         .with_services(|app| { app.instance(RevisionKey::new("test-key")); })

@@ -1,11 +1,12 @@
 [package]
 name = "saola-admin"
-version = "0.1.3"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
 repository = "https://github.com/saolabs/saola-admin"
 readme = "README.md"
+include = ["src/**", "tests/**", "resources/**", "Cargo.toml", "README.md", "CHANGELOG.md", "LICENSE"]
 keywords = ["saola","laravel","settings","admin","crud"]
 categories = ["web-programming"]
 description = "Admin building blocks for Saola on Laravel for Rust: versioned settings and a resource registry with JSON API, revisions, audit and bulk actions"
@@ -23,6 +24,9 @@ database-sqlite = ["laravel-rust/database-sqlite"]
 [dependencies]
 laravel-rust = { version = ">=0.1, <0.3", default-features = false, features = ["database"] }
 hex = "0.4"
+saola-kit = { version = "0.2.0", default-features = false, features = ["i18n"] }
+getrandom = "0.4"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
 hmac = "0.12"
 regex = "1"
 sha2 = "0.10"

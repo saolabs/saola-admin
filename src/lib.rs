@@ -1,3 +1,7 @@
+pub mod language;
+pub mod manager;
+pub mod media;
+pub mod panel;
 pub mod resource;
 pub mod settings;
 
