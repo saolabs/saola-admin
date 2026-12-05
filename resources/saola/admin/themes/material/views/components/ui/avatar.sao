@@ -7,9 +7,9 @@
 
 <template>
     <div class="{{ (data['size'] ?? '') === 'lg' ? 'avatar-lg' : ((data['size'] ?? '') === 'xs' ? 'avatar-xs' : ((data['size'] ?? '') === 'md' ? 'avatar-md' : 'avatar-sm')) }}">
-        @if(src !== '')<img class="img-fluid {{ (data['rounded'] ?? true) ? 'rounded-circle' : 'rounded' }}" src="{{ src }}" alt="{{ data['label'] ?? '' }}">
-        @else<span class="avatar-title bg-{{ data['color'] ?? 'primary' }}-subtle text-{{ data['color'] ?? 'primary' }} {{ (data['rounded'] ?? true) ? 'rounded-circle' : 'rounded' }}" aria-label="{{ data['label'] ?? '' }}">
+        <img #if="src !== ''" class="img-fluid {{ (data['rounded'] ?? true) ? 'rounded-circle' : 'rounded' }}" src="{{ src }}" alt="{{ data['label'] ?? '' }}">
+        <span #else class="avatar-title bg-{{ data['color'] ?? 'primary' }}-subtle text-{{ data['color'] ?? 'primary' }} {{ (data['rounded'] ?? true) ? 'rounded-circle' : 'rounded' }}" aria-label="{{ data['label'] ?? '' }}">
             @if((data['icon'] ?? '') !== '')<i class="{{ data['icon'] }} fs-20" aria-hidden="true"></i>@else{{ data['initials'] ?? '' }}@endif
-        </span>@endif
+        </span>
     </div>
 </template>

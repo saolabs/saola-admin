@@ -7,9 +7,6 @@
 
 <template>
         <select class="form-select" id="resource-field-{{ field['key'] }}" name="{{ field['key'] }}" multiple size="5" @disabled(locked || field['readOnly']) @required(field['required']) aria-invalid="{{ error ? 'true' : 'false' }}" aria-describedby="resource-help-{{ field['key'] }} resource-error-{{ field['key'] }}" @change(multiple($event))>
-            @foreach((optionQuery === '' ? field['options'] : optionRows) as option)
-                @key(option['value'])
-                <option value="{{ option['value'] }}" @selected(option['selected'] ?? false)>{{ (option['label'] ?? '') ? option['label'] : text(option['labelKey']) }}</option>
-            @endforeach
+            <option #foreach="(optionQuery === '' ? field['options'] : optionRows) as option" #key="option['value']" value="{{ option['value'] }}" @selected(option['selected'] ?? false)>{{ (option['label'] ?? '') ? option['label'] : text(option['labelKey']) }}</option>
         </select>
 </template>

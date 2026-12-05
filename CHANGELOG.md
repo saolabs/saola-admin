@@ -5,6 +5,7 @@
 - Thêm `panel`: `AdminHost` (điểm nối project), `shell`/`page`/`home`/`settings_show`, `MenuEntry`, `SettingsEntry`, `Account`, `Locales`. Cùng hợp đồng JSON với `PanelData` của gói PHP; project vn360plus-rust đã chuyển sang dùng.
 - Thêm `media` và `language` (handler + logic, generic theo `AdminHost`), cùng hợp đồng JSON/bảng với gói PHP. Phụ thuộc mới: `saola-kit` (feature `i18n`), `image`, `getrandom`.
 - Thêm `manager`: engine trang danh sách/biểu mẫu (`Def`, `Col`, `Fld`, `list_page/create_page/edit_page`, `api_create/api_update/api_bulk/api_state`) cùng các hook `AdminHost` để project cung cấp định nghĩa và phần ghi.
+- Dọn view (Classic + Material; gồm shell, settings, languages, media, ui/*): dùng `#if/#elseif/#else/#foreach/#key` trên thẻ thay cho `@if/@foreach` bọc một thẻ, thống nhất `text()` thay `__()`, bỏ các `?? mặc định` thừa; bảy view input chỉ chuyển tiếp (`checkboxes`, `image`, `json`, `markdown`, `richtext`, `relation`, `switch`) được thay bằng bảng ánh xạ trong `components/input.sao`.
 - `Cargo.toml`: `include` thêm `resources/**`.
 
 ## 0.1.3

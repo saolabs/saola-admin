@@ -24,7 +24,7 @@
                         <div id="{{ data['id'] }}-panel" class="modal-content" role="dialog" aria-modal="true" aria-labelledby="{{ data['id'] }}-title" tabindex="-1">
                             <div class="modal-header"><h5 class="modal-title" id="{{ data['id'] }}-title">{{ data['title'] ?? '' }}</h5><button type="button" class="btn-close" aria-label="{{ data['closeLabel'] ?? '' }}" @click(close())></button></div>
                             <div class="modal-body"><p>{{ data['text'] ?? '' }}</p>@useBlock('body')</div>
-                            @if((data['actions'] ?? []).length > 0)<div class="modal-footer">@foreach(data['actions'] as action)@key(action['label'])@include(__base__ + 'components.ui.button', {data: action, on$action: (id, event) => $view.emit('action', id, event)})@endforeach</div>@endif
+                            <div #if="(data['actions'] ?? []).length > 0" class="modal-footer">@foreach(data['actions'] as action)@key(action['label'])@include(__base__ + 'components.ui.button', {data: action, on$action: (id, event) => $view.emit('action', id, event)})@endforeach</div>
                         </div>
                     </div>
                 </div>

@@ -6,14 +6,9 @@
 </script>
 
 <template>
-        @if((field['template'] ?? '') === 'relation')
-            <input type="search" class="sa-admin-option-search" aria-label="{{ text('admin.input.search_options') }}" placeholder="{{ text('admin.input.search_options') }}" @disabled(locked || field['readOnly']) @input(filterOptions($event))>
-        @endif
+        <input #if="(field['template'] ?? '') === 'relation'" type="search" class="sa-admin-option-search" aria-label="{{ text('admin.input.search_options') }}" placeholder="{{ text('admin.input.search_options') }}" @disabled(locked || field['readOnly']) @input(filterOptions($event))>
         <select id="resource-field-{{ field['key'] }}" name="{{ field['key'] }}" @disabled(locked || field['readOnly']) @required(field['required']) aria-invalid="{{ error ? 'true' : 'false' }}" aria-describedby="resource-help-{{ field['key'] }} resource-error-{{ field['key'] }}" @change(input($event))>
             <option value="" @selected(field['value'] === '' || field['value'] === null)>{{ text('admin.input.choose_option') }}</option>
-            @foreach((optionQuery === '' ? field['options'] : optionRows) as option)
-                @key(option['value'])
-                <option value="{{ option['value'] }}" @selected(option['selected'] ?? false)>{{ (option['label'] ?? '') ? option['label'] : text(option['labelKey']) }}</option>
-            @endforeach
+            <option #foreach="(optionQuery === '' ? field['options'] : optionRows) as option" #key="option['value']" value="{{ option['value'] }}" @selected(option['selected'] ?? false)>{{ (option['label'] ?? '') ? option['label'] : text(option['labelKey']) }}</option>
         </select>
 </template>

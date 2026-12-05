@@ -14,18 +14,16 @@
     @block('content')
         <p class="text-muted">Velzon Material · UI samples</p>
         <div class="row" id="ui-cards">
-            @foreach(samples['cards'] ?? [] as card)@key(card['id'])<div class="col-sm-6 col-xl-3">@include(__base__ + 'components.ui.card', {data: card, on$action: (id) => App.Admin.notify(id, 'info')})</div>@endforeach
+            <div #foreach="samples['cards'] ?? [] as card" #key="card['id']" class="col-sm-6 col-xl-3">@include(__base__ + 'components.ui.card', {data: card, on$action: (id) => App.Admin.notify(id, 'info')})</div>
         </div>
         <div class="row">
-            @foreach(samples['stats'] ?? [] as stat)@key(stat['label'])<div class="col-sm-6 col-xl-3">@include(__base__ + 'components.ui.stat-card', {data: stat})</div>@endforeach
+            <div #foreach="samples['stats'] ?? [] as stat" #key="stat['label']" class="col-sm-6 col-xl-3">@include(__base__ + 'components.ui.stat-card', {data: stat})</div>
         </div>
-        @foreach(samples['variants'] ?? [] as variant)@key(variant['id'])
-            <div class="card"><div class="card-header"><h4 class="card-title mb-0">{{ variant['title'] }}</h4></div><div class="card-body d-flex flex-wrap gap-2">
+        <div #foreach="samples['variants'] ?? [] as variant" #key="variant['id']" class="card"><div class="card-header"><h4 class="card-title mb-0">{{ variant['title'] }}</h4></div><div class="card-body d-flex flex-wrap gap-2">
                 @foreach(samples['colors'] ?? [] as color)@key(color)
                     @include(__base__ + 'components.ui.button', {data: {label: color, color: color, variant: variant['id'] === 'solid-rounded' ? 'solid' : variant['id'], rounded: variant['rounded'], action: variant['id'] + ':' + color}, on$action: (id) => App.Admin.notify(id, 'info')})
                 @endforeach
             </div></div>
-        @endforeach
         <div class="card"><div class="card-header"><h4 class="card-title mb-0">Button sizes, icons and states</h4></div><div class="card-body d-flex flex-wrap align-items-center gap-2">
             @include(__base__ + 'components.ui.button', {data: {label: 'Small', size: 'sm'}})
             @include(__base__ + 'components.ui.button', {data: {label: 'Large', size: 'lg', icon: 'ri-add-line'}})

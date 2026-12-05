@@ -8,11 +8,9 @@
 </script>
 
 <template>
-    @if(visible)
-        <div id="{{ data['id'] }}" class="alert alert-{{ data['color'] ?? 'primary' }} {{ (data['borderLeft'] ?? false) ? 'alert-border-left' : '' }} {{ (data['dismissible'] ?? false) ? 'alert-dismissible' : '' }} fade show" role="alert">
-            @if((data['icon'] ?? '') !== '')<i class="{{ data['icon'] }} me-2 align-middle" aria-hidden="true"></i>@endif
-            @if((data['title'] ?? '') !== '')<strong>{{ data['title'] }}</strong> @endif{{ data['text'] ?? '' }}
-            @if(data['dismissible'] ?? false)<button type="button" class="btn-close" aria-label="{{ data['closeLabel'] ?? '' }}" @click(dismiss())></button>@endif
+    <div #if="visible" id="{{ data['id'] }}" class="alert alert-{{ data['color'] ?? 'primary' }} {{ (data['borderLeft'] ?? false) ? 'alert-border-left' : '' }} {{ (data['dismissible'] ?? false) ? 'alert-dismissible' : '' }} fade show" role="alert">
+            <i #if="(data['icon'] ?? '') !== ''" class="{{ data['icon'] }} me-2 align-middle" aria-hidden="true"></i>
+            <strong #if="(data['title'] ?? '') !== ''">{{ data['title'] }}</strong>{{ data['text'] ?? '' }}
+            <button #if="data['dismissible'] ?? false" type="button" class="btn-close" aria-label="{{ data['closeLabel'] ?? '' }}" @click(dismiss())></button>
         </div>
-    @endif
 </template>

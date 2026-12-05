@@ -6,14 +6,11 @@
 
 <template>
     <ul class="list-group {{ (data['flush'] ?? false) ? 'list-group-flush' : '' }} {{ (data['numbered'] ?? false) ? 'list-group-numbered' : '' }}">
-        @foreach(data['items'] ?? [] as item)
-            @key(item['id'])
-            <li class="list-group-item {{ (item['active'] ?? false) ? 'active' : '' }} {{ (item['disabled'] ?? false) ? 'disabled' : '' }}" aria-current="{{ (item['active'] ?? false) ? 'true' : 'false' }}">
-                @if((item['icon'] ?? '') !== '')<i class="{{ item['icon'] }} align-middle me-2" aria-hidden="true"></i>@endif
+        <li #foreach="data['items'] ?? [] as item" #key="item['id']" class="list-group-item {{ (item['active'] ?? false) ? 'active' : '' }} {{ (item['disabled'] ?? false) ? 'disabled' : '' }}" aria-current="{{ (item['active'] ?? false) ? 'true' : 'false' }}">
+                <i #if="(item['icon'] ?? '') !== ''" class="{{ item['icon'] }} align-middle me-2" aria-hidden="true"></i>
                 {{ item['label'] }}
-                @if((item['badge'] ?? '') !== '')<span class="badge bg-primary rounded-pill float-end">{{ item['badge'] }}</span>@endif
-                @if((item['text'] ?? '') !== '')<p class="mb-0 text-muted">{{ item['text'] }}</p>@endif
+                <span #if="(item['badge'] ?? '') !== ''" class="badge bg-primary rounded-pill float-end">{{ item['badge'] }}</span>
+                <p #if="(item['text'] ?? '') !== ''" class="mb-0 text-muted">{{ item['text'] }}</p>
             </li>
-        @endforeach
     </ul>
 </template>

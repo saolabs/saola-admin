@@ -6,13 +6,10 @@
 
 <template>
     <nav aria-label="{{ data['label'] ?? '' }}"><ol class="breadcrumb m-0">
-        @foreach(data['items'] ?? [] as item)
-            @key(item['id'])
-            <li class="breadcrumb-item {{ (item['active'] ?? false) ? 'active' : '' }}" aria-current="{{ (item['active'] ?? false) ? 'page' : 'false' }}">
+        <li #foreach="data['items'] ?? [] as item" #key="item['id']" class="breadcrumb-item {{ (item['active'] ?? false) ? 'active' : '' }}" aria-current="{{ (item['active'] ?? false) ? 'page' : 'false' }}">
                 @if(!(item['active'] ?? false) && (((item['href'] ?? '').startsWith('/') && !(item['href'] ?? '').startsWith('//')) || (item['href'] ?? '').startsWith('#') || (item['href'] ?? '').startsWith('https://') || (item['href'] ?? '').startsWith('http://')))
                     <a href="{{ item['href'] }}">{{ item['label'] }}</a>
                 @else{{ item['label'] }}@endif
             </li>
-        @endforeach
     </ol></nav>
 </template>
