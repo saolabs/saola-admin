@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.2
+- Nhận `saola-kit` 0.2 hoặc 0.3 (`>=0.2, <0.4`), để project dùng saola-kit 0.3 không phải kéo thêm một bản 0.2 (hai bản thì kiểu i18n như `TextResolver` không khớp nhau).
+
 ## 0.2.1
 - Trang Cài đặt hiển thị các trường theo thứ tự khai báo trong `SettingsGroup::new` (trước đây xếp theo bảng chữ cái do `BTreeMap`). Thêm `SettingsGroup::ordered_fields()`.
 

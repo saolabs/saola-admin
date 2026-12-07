@@ -1,6 +1,6 @@
 [package]
 name = "saola-admin"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2024"
 rust-version = "1.99"
 license = "MIT"
@@ -24,7 +24,7 @@ database-sqlite = ["laravel-rust/database-sqlite"]
 [dependencies]
 laravel-rust = { version = ">=0.1, <0.3", default-features = false, features = ["database"] }
 hex = "0.4"
-saola-kit = { version = "0.2.0", default-features = false, features = ["i18n"] }
+saola-kit = { version = ">=0.2, <0.4", default-features = false, features = ["i18n"] }
 getrandom = "0.4"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
 hmac = "0.12"
