@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.3
+- `DynRow` đọc được cột `json`/`jsonb` của PostgreSQL (trước đây `ResourceStore::find/update/list` lỗi 500 với bảng có cột JSON, ví dụ `users.profile`). Văn bản vẫn đọc trước, JSON chỉ là đường lui.
+
 ## 0.2.2
 - Nhận `saola-kit` 0.2 hoặc 0.3 (`>=0.2, <0.4`), để project dùng saola-kit 0.3 không phải kéo thêm một bản 0.2 (hai bản thì kiểu i18n như `TextResolver` không khớp nhau).
 

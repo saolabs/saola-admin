@@ -18,7 +18,9 @@ impl FromRow for DynRow {
             else if let Ok(v) = row.try_get::<Option<bool>>(name) { v.map_or(Value::Null, Value::from) }
             else if let Ok(v) = row.try_get::<Option<laravel::str::Uuid>>(name) { v.map_or(Value::Null, |u| Value::from(u.to_string())) }
             else if let Ok(v) = row.try_get::<Option<laravel::time::Timestamp>>(name) { v.map_or(Value::Null, |t| Value::from(t.to_string())) }
-            else { row.try_get::<Option<String>>(name)?.map_or(Value::Null, Value::from) };
+            else if let Ok(v) = row.try_get::<Option<String>>(name) { v.map_or(Value::Null, Value::from) }
+            // PostgreSQL `json`/`jsonb` refuses a text read; tried last so SQLite text that happens to parse stays text.
+            else { row.try_get::<Option<Value>>(name)?.unwrap_or(Value::Null) };
             map.insert(name.to_owned(), v);
         }
         Ok(Self(map))
