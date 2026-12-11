@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.2.4
+- Nhận `saola-kit` 0.4 (`>=0.2, <0.5`). Ứng dụng dùng kit 0.4 không còn kéo thêm bản 0.3 riêng cho gói này. Trước đây `ClientCatalogs` lấy từ container theo kiểu của bản kit cũ nên không tìm thấy.
+
 ## 0.2.3
 - `DynRow` đọc được cột `json`/`jsonb` của PostgreSQL (trước đây `ResourceStore::find/update/list` lỗi 500 với bảng có cột JSON, ví dụ `users.profile`). Văn bản vẫn đọc trước, JSON chỉ là đường lui.
 
