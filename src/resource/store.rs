@@ -1,4 +1,4 @@
-use laravel::db::{self, AnyRow, Condition, FromRow, col, values};
+use laravel::db::{self, Row, Condition, FromRow, col, values};
 use laravel::db::Values;
 use serde_json::{Map, Value};
 
@@ -10,7 +10,7 @@ use super::{AdminError, Kind, Resource, Rule};
 pub struct DynRow(pub Map<String, Value>);
 
 impl FromRow for DynRow {
-    fn from_row(row: &AnyRow) -> laravel::Result<Self> {
+    fn from_row(row: &Row) -> laravel::Result<Self> {
         let mut map = Map::new();
         for name in row.column_names() {
             let v = if let Ok(v) = row.try_get::<Option<i64>>(name) { v.map_or(Value::Null, Value::from) }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+- **Phá vỡ tương thích:** yêu cầu `laravel-rust` 0.3 và `saola-kit` 0.5 (bỏ hỗ trợ `laravel-rust` 0.1/0.2, `saola-kit` 0.2–0.4).
+- `create_settings_table` và `create_resource_events_table` nhận `&mut laravel::db::Transaction` (tên cũ `AnyTransaction`).
+
 ## 0.2.4
 - Nhận `saola-kit` 0.4 (`>=0.2, <0.5`). Ứng dụng dùng kit 0.4 không còn kéo thêm bản 0.3 riêng cho gói này. Trước đây `ClientCatalogs` lấy từ container theo kiểu của bản kit cũ nên không tìm thấy.
 

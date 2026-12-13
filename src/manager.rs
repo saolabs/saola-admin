@@ -125,12 +125,12 @@ fn base(d: &Def) -> Builder {
     for (table, (l, r)) in d.joins {
         b = b.left_join(*table, col(*l).eq(col(*r)));
     }
-    let mut items: Vec<_> = vec![db::raw!(laravel::db::sqlx::AssertSqlSafe(d.id.to_owned())).alias("id"), db::raw!(laravel::db::sqlx::AssertSqlSafe(d.rev.to_owned())).alias("__rev")];
+    let mut items: Vec<_> = vec![db::raw!(laravel::db::AssertSqlSafe(d.id.to_owned())).alias("id"), db::raw!(laravel::db::AssertSqlSafe(d.rev.to_owned())).alias("__rev")];
     if let Some(del) = d.deleted {
-        items.push(db::raw!(laravel::db::sqlx::AssertSqlSafe(format!("({del} IS NOT NULL)"))).alias("__trashed"));
+        items.push(db::raw!(laravel::db::AssertSqlSafe(format!("({del} IS NOT NULL)"))).alias("__trashed"));
     }
     for c in d.cols {
-        items.push(db::raw!(laravel::db::sqlx::AssertSqlSafe(c.sql.to_owned())).alias(c.key));
+        items.push(db::raw!(laravel::db::AssertSqlSafe(c.sql.to_owned())).alias(c.key));
     }
     b.select(items)
 }
@@ -201,7 +201,7 @@ pub async fn listing<H: AdminHost>(host: &H, d: &Def, user: &H::User, p: &ListPa
         }
     }
     let ordered = |b: Builder, sql: &str| {
-        let raw = db::raw!(laravel::db::sqlx::AssertSqlSafe(sql.to_owned()));
+        let raw = db::raw!(laravel::db::AssertSqlSafe(sql.to_owned()));
         b.order_by(if desc { raw.desc() } else { raw.asc() })
     };
     b = ordered(ordered(b, sort_sql), d.id);

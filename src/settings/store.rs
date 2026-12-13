@@ -1,6 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
-use laravel::db::{self, AnyTransaction, col, values};
+use laravel::db::{self, Transaction, col, values};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::Value;
 
@@ -9,7 +9,7 @@ use super::{FieldKind, SettingsError, SettingsGroup};
 const TABLE: &str = "saola_settings";
 type Fields = BTreeMap<String, Value>;
 
-pub async fn create_settings_table(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn create_settings_table(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create(TABLE, |table| {
             table.string("group_key").length(100).primary();

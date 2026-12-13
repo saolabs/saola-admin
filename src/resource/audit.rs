@@ -1,7 +1,7 @@
 //! Audit trail + optimistic concurrency, same table shape as PHP `saola_resource_events`.
 use hmac::{Hmac, Mac};
 use sha2::Sha256;
-use laravel::db::{self, AnyTransaction, FromRow, col, values};
+use laravel::db::{self, Transaction, FromRow, col, values};
 use serde_json::{Map, Value};
 
 use super::{AdminError, Resource};
@@ -16,7 +16,7 @@ impl Actor {
     pub fn new(kind: &str, key: impl ToString) -> Self { Self { kind: kind.into(), key: key.to_string() } }
 }
 
-pub async fn create_resource_events_table(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn create_resource_events_table(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema().create(TABLE, |t| {
         t.big_increments("sequence");
         t.uuid("id").unique();
