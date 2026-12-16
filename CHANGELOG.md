@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1
+- Nhận `saola-kit` 0.5 hoặc 0.6. Ghi riêng 0.5 thì app dùng `saola-kit` 0.6 kéo hai bản `saola-kit` và lệnh `saola:*` bị đăng ký hai lần.
+
 ## 0.3.0
 - **Phá vỡ tương thích:** yêu cầu `laravel-rust` 0.3 và `saola-kit` 0.5 (bỏ hỗ trợ `laravel-rust` 0.1/0.2, `saola-kit` 0.2–0.4).
 - `create_settings_table` và `create_resource_events_table` nhận `&mut laravel::db::Transaction` (tên cũ `AnyTransaction`).
