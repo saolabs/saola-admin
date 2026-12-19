@@ -15,6 +15,8 @@ use sha2::{Digest, Sha256};
 use crate::panel::{self, AdminHost, ensure};
 use crate::resource::Op;
 
+pub mod store;
+
 const MAX_BYTES: usize = 2_097_152;
 const MAX_KEYS: usize = 10_000;
 const TTL: i64 = 604_800;

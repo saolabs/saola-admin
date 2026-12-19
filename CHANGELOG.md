@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+- **Phá vỡ tương thích:** yêu cầu `laravel-rust` 0.4 và `saola-kit` 0.8.
+
+## 0.3.2
+- Thêm `language::store::HybridStore`: nguồn từ điển runtime (`lang/<locale>/*.json` là gốc, bản đã nhập/xuất bản đè lên) và `sync_from_files` nạp tệp vào bảng `saola_*`. Trước đây mỗi project tự chép phần này.
+
 ## 0.3.1
 - Nhận `saola-kit` 0.5 hoặc 0.6. Ghi riêng 0.5 thì app dùng `saola-kit` 0.6 kéo hai bản `saola-kit` và lệnh `saola:*` bị đăng ký hai lần.
 
