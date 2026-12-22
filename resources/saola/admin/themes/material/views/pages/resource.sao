@@ -1,6 +1,8 @@
 @await
 <script setup lang="ts">
-    @vars(page: any = {}, management: any = null, screen: string = '', navigation: any[] = [], currentPage: string = '', brand: string = '', branding: any = {}, locales: any[] = [], dictionaryPattern: string = '', uiLocale: string = '', account: any = {})
+    import type {NavItem, Row} from '@sao/admin/app/contracts/models';
+    import type {Management} from '@sao/admin/app/resource-manager';
+    @vars(page: Row = {}, management: Management | null = null, screen: string = '', navigation: NavItem[] = [], currentPage: string = '', brand: string = '', branding: Row = {}, locales: Row[] = [], dictionaryPattern: string = '', uiLocale: string = '', account: Row = {})
 
     App.Admin.controllers.page($view, () => currentPage);
 </script>

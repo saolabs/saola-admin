@@ -1,5 +1,6 @@
 <script setup lang="ts">
-    @vars(field: any = {}, error: string = '', locked: boolean = false, onChange: any = null, onMedia: any = null, mediaAvailable: boolean = false)
+    import type {InputValue, ResourceField} from '@sao/admin/app/resource-manager';
+    @vars(field: ResourceField, error: string = '', locked: boolean = false, onChange: ((key: string, value: InputValue) => void) | null = null, onMedia: ((key: string) => void) | null = null, mediaAvailable: boolean = false)
 
     App.Admin.controllers.input($view, () => ({field, error, locked, onChange, onMedia, mediaAvailable}));
 </script>

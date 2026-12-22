@@ -1,6 +1,7 @@
 <script setup lang="ts">
-    @vars(editor: any = {}, picker: boolean = false, imageOnly: boolean = false, onSelect: any = null, onClose: any = null)
-    @state(items: any[] = editor['initial']['items'] ?? [], selected: any = null, title: string = '', alt: string = '', caption: string = '', busy: boolean = false, dirty: boolean = false, canSave: boolean = false, progress: string = '', total: number = editor['initial']['total'] ?? 0, page: number = 1, query: string = '', kind: string = imageOnly ? 'image' : 'all', status: string = 'active', dragging: boolean = false)
+    import type {MediaEditor, MediaItem} from '@sao/admin/app/media-library';
+    @vars(editor: MediaEditor, picker: boolean = false, imageOnly: boolean = false, onSelect: ((...args: unknown[]) => void) | null = null, onClose: (() => void) | null = null)
+    @state(items: MediaItem[] = editor['initial']['items'] ?? [], selected: MediaItem | null = null, title: string = '', alt: string = '', caption: string = '', busy: boolean = false, dirty: boolean = false, canSave: boolean = false, progress: string = '', total: number = editor['initial']['total'] ?? 0, page: number = 1, query: string = '', kind: string = imageOnly ? 'image' : 'all', status: string = 'active', dragging: boolean = false)
 
     App.Admin.controllers.mediaLibrary($view, () => ({editor, picker, imageOnly, onSelect, onClose}));
 </script>

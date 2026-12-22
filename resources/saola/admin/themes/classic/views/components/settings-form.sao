@@ -1,6 +1,7 @@
 <script setup lang="ts">
-    @vars(editor: any = {})
-    @state(fields: any[] = editor['fields'], busy: boolean = false, dirty: boolean = false, canSave: boolean = false, canUpdate: boolean = editor['canUpdate'], errors: any = {}, mediaOpen: boolean = false, fieldEpoch: number = 0, mailTestBusy: boolean = false)
+    import type {Editor, Field} from '@sao/admin/app/settings-form';
+    @vars(editor: Editor)
+    @state(fields: Field[] = editor['fields'], busy: boolean = false, dirty: boolean = false, canSave: boolean = false, canUpdate: boolean = editor['canUpdate'], errors: Record<string, string> = {}, mediaOpen: boolean = false, fieldEpoch: number = 0, mailTestBusy: boolean = false)
 
     const {selectMedia, closeMedia} = App.Admin.controllers.settings($view, () => ({editor}));
 </script>

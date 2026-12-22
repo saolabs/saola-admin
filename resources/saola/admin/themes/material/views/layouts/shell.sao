@@ -1,9 +1,10 @@
 @viewtype('layout')
 <script setup lang="ts">
+    import type {NavItem, Row} from '@sao/admin/app/contracts/models';
     import {createMaterialPresentation} from '@sao/admin/themes/material/app/presentation';
 
-    @vars(navigation: any[] = [], currentPage: string = '', brand: string = '', branding: any = {}, locales: any[] = [], dictionaryPattern: string = '', uiLocale: string = '', account: any = {})
-    @state(menuOpen: boolean = false, sidebarCompact: boolean = false, compactView: boolean = false, mobileView: boolean = false, flyoutKey: string = '', flyoutTop: number = 0, navItems: any[] = navigation, languageOpen: boolean = false, accountOpen: boolean = false, selectedLocale: string = uiLocale, languageBusy: boolean = false)
+    @vars(navigation: NavItem[] = [], currentPage: string = '', brand: string = '', branding: Row = {}, locales: Row[] = [], dictionaryPattern: string = '', uiLocale: string = '', account: Row = {})
+    @state(menuOpen: boolean = false, sidebarCompact: boolean = false, compactView: boolean = false, mobileView: boolean = false, flyoutKey: string = '', flyoutTop: number = 0, navItems: NavItem[] = navigation, languageOpen: boolean = false, accountOpen: boolean = false, selectedLocale: string = uiLocale, languageBusy: boolean = false)
 
     App.Admin.controllers.shell($view, () => ({navigation, currentPage, brand, locales, dictionaryPattern, uiLocale, account}), createMaterialPresentation());
 </script>

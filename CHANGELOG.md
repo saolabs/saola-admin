@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.1
+- Views và client khai kiểu cho dữ liệu vào, state và callback (`app/contracts/models`) thay cho `any`; hành vi không đổi.
+
 ## 0.4.0
 - **Phá vỡ tương thích:** yêu cầu `laravel-rust` 0.4 và `saola-kit` 0.8.
 

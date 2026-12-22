@@ -1,6 +1,7 @@
 @await
 <script setup lang="ts">
-    @vars(samples: any = {}, navigation: any[] = [], currentPage: string = '', brand: string = '', branding: any = {}, locales: any[] = [], dictionaryPattern: string = '', uiLocale: string = '', account: any = {})
+    import type {NavItem, Row} from '@sao/admin/app/contracts/models';
+    @vars(samples: Row = {}, navigation: NavItem[] = [], currentPage: string = '', brand: string = '', branding: Row = {}, locales: Row[] = [], dictionaryPattern: string = '', uiLocale: string = '', account: Row = {})
 
     App.Admin.controllers.page($view, () => currentPage);
 </script>

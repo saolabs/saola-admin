@@ -1,6 +1,8 @@
 <script setup lang="ts">
-    @vars(resource: any = {})
-    @state(data: any = resource, fields: any[] = resource['fields'] ?? [], rows: any[] = resource['rows'] ?? [], fieldEpoch: number = 0, busy: boolean = false, dirty: boolean = false, canSave: boolean = false, errors: any = {}, selectedCount: number = 0, allSelected: boolean = false, canTrash: boolean = false, canRestore: boolean = false, locked: boolean = false, canSelect: boolean = resource['selectable'] ?? false, partiallySelected: boolean = false, filtersOpen: boolean = false, sections: any[] = resource['groups'] ?? [], activeSection: string = resource['firstSection'] ?? 'main', mediaOpen: boolean = false, imageOnly: boolean = false)
+    import type {Row} from '@sao/admin/app/contracts/models';
+    import type {Management, ResourceField, ResourceRow} from '@sao/admin/app/resource-manager';
+    @vars(resource: Management)
+    @state(data: Management = resource, fields: ResourceField[] = resource['fields'] ?? [], rows: ResourceRow[] = resource['rows'] ?? [], fieldEpoch: number = 0, busy: boolean = false, dirty: boolean = false, canSave: boolean = false, errors: Record<string, string> = {}, selectedCount: number = 0, allSelected: boolean = false, canTrash: boolean = false, canRestore: boolean = false, locked: boolean = false, canSelect: boolean = resource['selectable'] ?? false, partiallySelected: boolean = false, filtersOpen: boolean = false, sections: Row[] = resource['groups'] ?? [], activeSection: string = resource['firstSection'] ?? 'main', mediaOpen: boolean = false, imageOnly: boolean = false)
 
     const {changeValue, openMedia, closeMedia, selectMedia} = App.Admin.controllers.manager($view, () => ({resource}));
 </script>

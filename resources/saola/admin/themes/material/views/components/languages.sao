@@ -1,6 +1,8 @@
 <script setup lang="ts">
-    @vars(editor: any = {})
-    @state(localeDoc: any = editor['document'], permissions: any = editor['permissions'], batches: any[] = editor['batches'], busy: boolean = false, dirty: boolean = false, canSave: boolean = false, canPublish: boolean = false, selectedLocale: string = '', baseline: string = '', fileName: string = '', preview: any = null, changes: any[] = [])
+    import type {Row} from '@sao/admin/app/contracts/models';
+    import type {LanguageEditor, LocaleDocument} from '@sao/admin/app/language-form';
+    @vars(editor: LanguageEditor)
+    @state(localeDoc: LocaleDocument = editor['document'], permissions: LanguageEditor['permissions'] = editor['permissions'], batches: LanguageEditor['batches'] = editor['batches'], busy: boolean = false, dirty: boolean = false, canSave: boolean = false, canPublish: boolean = false, selectedLocale: string = '', baseline: string = '', fileName: string = '', preview: Row | null = null, changes: Array<{key: string; value: string}> = [])
 
     App.Admin.controllers.languages($view, () => ({editor}));
 </script>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-    @vars(page: any = {})
+    import type {Row} from '@sao/admin/app/contracts/models';
+    @vars(page: Row = {})
 
     App.Admin.controllers.resource($view, () => ({page}));
 </script>

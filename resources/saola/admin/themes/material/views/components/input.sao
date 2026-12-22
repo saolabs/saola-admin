@@ -1,6 +1,7 @@
 <script setup lang="ts">
-    @vars(field: any = {}, error: string = '', locked: boolean = false, onChange: any = null, onMedia: any = null, mediaAvailable: boolean = false,
-        inputKinds: any = {boolean: 'boolean', switch: 'boolean', matrix: 'matrix', radio: 'radio', checkboxes: 'radio', select: 'select', relation: 'select', multiselect: 'multiselect', image: 'media', media: 'media', tags: 'tags', textarea: 'textarea', markdown: 'textarea', richtext: 'textarea', json: 'textarea'})
+    import type {InputValue, ResourceField} from '@sao/admin/app/resource-manager';
+    @vars(field: ResourceField, error: string = '', locked: boolean = false, onChange: ((key: string, value: InputValue) => void) | null = null, onMedia: ((key: string) => void) | null = null, mediaAvailable: boolean = false,
+        inputKinds: Record<string, string> = {boolean: 'boolean', switch: 'boolean', matrix: 'matrix', radio: 'radio', checkboxes: 'radio', select: 'select', relation: 'select', multiselect: 'multiselect', image: 'media', media: 'media', tags: 'tags', textarea: 'textarea', markdown: 'textarea', richtext: 'textarea', json: 'textarea'})
 </script>
 
 <template>
