@@ -1,4 +1,5 @@
 import {noticeFeedback} from '../feedback';
+import {fieldError} from '../field-errors';
 import type {} from '../contracts/admin';
 import type { Application, View } from '@saolabs/client';
 import { bindViewState } from './binding';
@@ -51,8 +52,10 @@ export function bindManager(view: View, App: Application, readProps: () => Manag
         binding.set("locked", manager.locked);
         binding.set("dirty", manager.dirty);
         binding.set("canSave", manager.canSave);
-        feedback(manager.notice, manager.noticeKind, Object.values(manager.errors).join('\n'));
-        binding.set("errors", { ...manager.errors });
+        const errors = Object.fromEntries(Object.entries<string>(manager.errors).map(([key, raw]) =>
+            [key, fieldError(raw, (name, replace, fallback) => App.Helper.text(name, replace, fallback))]));
+        feedback(manager.notice, manager.noticeKind, Object.values(errors).join('\n'));
+        binding.set("errors", errors);
         binding.set("selectedCount", manager.selectedCount);
         binding.set("canTrash", manager.canBulk('trash'));
         binding.set("canRestore", manager.canBulk('restore'));

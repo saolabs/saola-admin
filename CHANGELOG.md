@@ -1,5 +1,8 @@
 # Changelog
 
+## Chưa phát hành
+- Form quản lý dịch lỗi ô của `ResourceStore` sang ngôn ngữ giao diện qua khoá `admin.resource.errors.*`: `required`, `taken`, `format`, `invalid`, `max_characters`, `min_characters`, `max_value`, `min_value` (bốn khoá cuối có `:limit`). Dự án thêm các khoá này vào `lang/<locale>/admin.json`; thiếu khoá thì vẫn hiện câu tiếng Anh. Thông điệp trong JSON của API không đổi.
+
 ## 0.4.2
 - Resource: ô không bắt buộc bị để trống mà cột trong DB là `NOT NULL` nay trả 422 `Required.` tại đúng ô, gom cùng các lỗi khác. Trước đây ghi `NULL` và trả 500. Ô không gửi lên lúc tạo vẫn nhận giá trị mặc định của cột.
 

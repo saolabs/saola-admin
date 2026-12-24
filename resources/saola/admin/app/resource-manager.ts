@@ -172,7 +172,7 @@ export class ResourceManager {
             else if (status === 422 && error.errors && typeof error.errors === 'object') {
                 for (const [key, value] of Object.entries(error.errors)) {
                     const field = key.replace(/^values\./, '').split('.')[0];
-                    this.errors[field] = [this.errors[field], Array.isArray(value) ? value.join(' ') : String(value)].filter(Boolean).join(' ');
+                    this.errors[field] = [this.errors[field], Array.isArray(value) ? value.join('\n') : String(value)].filter(Boolean).join('\n');
                 }
                 this.notice = 'admin.resource.validation';
             } else if ([401, 419].includes(status)) {
