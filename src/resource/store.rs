@@ -117,7 +117,7 @@ impl ResourceStore {
         if let Some((id, prior)) = audit::receipt(r, actor, request_id).await? {
             return if prior == hash { Ok(Created { id, replayed: true }) } else { Err(AdminError::Conflict) };
         }
-        let mut vals = self.writable(r, input, true)?;
+        let mut vals = self.writable(r, input, true).await?;
         self.check_unique(r, input, None).await?;
         Self::cross(r, input.clone())?;
         if r.timestamps { let now = laravel::now(); vals = vals.set("created_at", now.clone()).set("updated_at", now); }
@@ -136,7 +136,7 @@ impl ResourceStore {
     }
 
     pub async fn update(&self, r: &Resource, id: &str, revision: &str, input: &Map<String, Value>, actor: &Actor) -> Result<(), AdminError> {
-        let mut vals = self.writable(r, input, false)?;
+        let mut vals = self.writable(r, input, false).await?;
         self.check_unique(r, input, Some(id)).await?;
         if r.validate.is_some() {
             let mut merged = self.row(r, id).await?.0;
@@ -259,11 +259,20 @@ impl ResourceStore {
         Value::Object(out)
     }
 
+    /// Optional fields sent empty although their column refuses NULL: rejected here so the form points at the field instead of a 500.
+    async fn refuses_null(&self, r: &Resource, input: &Map<String, Value>) -> Result<Vec<String>, AdminError> {
+        let empty = |v: &Value| v.is_null() || v.as_str() == Some("");
+        if !r.fields.iter().any(|f| f.writable && !f.required && input.get(&f.name).is_some_and(empty)) { return Ok(Vec::new()); }
+        let columns = db::transaction(async |tx| tx.schema().columns(r.table.as_str()).await).await?;
+        Ok(columns.into_iter().filter(|c| !c.nullable).map(|c| c.name).collect())
+    }
+
     /// Type + rule checks collect every failure so the form can show them all; `Unique` runs after, in `check_unique`.
-    fn writable(&self, r: &Resource, input: &Map<String, Value>, creating: bool) -> Result<Values, AdminError> {
+    async fn writable(&self, r: &Resource, input: &Map<String, Value>, creating: bool) -> Result<Values, AdminError> {
         for k in input.keys() {
             if !r.get(k).is_some_and(|f| f.writable) { return Err(AdminError::InvalidField(k.clone())); }
         }
+        let refuses_null = self.refuses_null(r, input).await?;
         let mut errors: Vec<(String, String)> = Vec::new();
         let mut vals = Values::new();
         for f in r.fields.iter().filter(|f| f.writable) {
@@ -277,7 +286,7 @@ impl ResourceStore {
                 Some(v) => v,
             };
             if v.is_null() {
-                if f.required { fail("Required."); } else {
+                if f.required || refuses_null.contains(&f.name) { fail("Required."); } else {
                     // NULL must be bound with the column's type: Postgres will not coerce text NULL to int/bool.
                     vals = match f.kind {
                         Kind::Int => vals.set(name, Option::<i64>::None),

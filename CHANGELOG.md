@@ -1,5 +1,8 @@
 # Changelog
 
+## Chưa phát hành
+- Resource: ô không bắt buộc bị để trống mà cột trong DB là `NOT NULL` nay trả 422 `Required.` tại đúng ô, gom cùng các lỗi khác. Trước đây ghi `NULL` và trả 500. Ô không gửi lên lúc tạo vẫn nhận giá trị mặc định của cột.
+
 ## 0.4.1
 - Views và client khai kiểu cho dữ liệu vào, state và callback (`app/contracts/models`) thay cho `any`; hành vi không đổi.
 

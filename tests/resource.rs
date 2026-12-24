@@ -106,6 +106,43 @@ async fn rules_collect_errors_and_unique_ignores_the_record_itself() {
 }
 
 #[tokio::test]
+async fn an_optional_field_left_empty_on_a_not_null_column_is_an_error_on_that_field() {
+    let r = Resource::new("plans", "plans", "Plans").int_id()
+        .field(Field::new("name", Kind::Text).required())
+        .field(Field::new("price", Kind::Int).min(0))
+        .field(Field::new("unit", Kind::Text))
+        .field(Field::new("shown", Kind::Bool))
+        .field(Field::new("note", Kind::Text));
+    let app = common::configure()
+        .with_services(|app| { app.instance(RevisionKey::new("test-key")); })
+        .create();
+    app.scope(async || {
+        db::transaction(async |tx| { create_resource_events_table(tx).await?; tx.schema().create("plans", |t| {
+            t.id(); t.string("name"); t.big_integer("price").default(0); t.string("unit").default("month"); t.boolean("shown").default(true); t.string("note").nullable();
+        }).await }).await.unwrap();
+        let (s, a) = (ResourceStore, Actor::new("test", 1));
+        let errs = |e: AdminError| match e { AdminError::Validation(v) => v, e => panic!("{e}") };
+        let required = |f: &str| (f.to_owned(), "Required.".to_owned());
+
+        // left out on create: the column default applies
+        let id = s.create(&r, &obj(json!({"name": "a"})), &a, &rid()).await.unwrap().id;
+        let before = s.find(&r, &id).await.unwrap();
+        assert_eq!((&before["price"], &before["unit"], &before["shown"]), (&json!(0), &json!("month"), &json!(true)));
+
+        // every empty field is reported at once, with the other failures, and nothing is written
+        let blank = obj(json!({"name": "", "price": "", "unit": "", "shown": null, "note": ""}));
+        let all = [required("name"), required("price"), required("unit"), required("shown")];
+        assert_eq!(errs(s.update(&r, &id, &rev(&s, &r, &id).await, &blank, &a).await.unwrap_err()), all);
+        assert_eq!(errs(s.create(&r, &blank, &a, &rid()).await.unwrap_err()), all);
+        assert_eq!(s.find(&r, &id).await.unwrap(), before);
+
+        // a nullable column still takes an empty value, and 0 is a value
+        s.update(&r, &id, &rev(&s, &r, &id).await, &obj(json!({"price": 0, "note": ""})), &a).await.unwrap();
+        assert_eq!(s.find(&r, &id).await.unwrap()["note"], Value::Null);
+    }).await;
+}
+
+#[tokio::test]
 async fn revisions_guard_writes_and_every_mutation_is_audited_and_create_is_idempotent() {
     let r = Resource::new("notes", "notes", "Notes").int_id().trash()
         .field(Field::new("title", Kind::Text).required().unique());
