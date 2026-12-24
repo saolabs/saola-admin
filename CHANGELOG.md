@@ -1,6 +1,6 @@
 # Changelog
 
-## Chưa phát hành
+## 0.4.3
 - Form quản lý dịch lỗi ô của `ResourceStore` sang ngôn ngữ giao diện qua khoá `admin.resource.errors.*`: `required`, `taken`, `format`, `invalid`, `max_characters`, `min_characters`, `max_value`, `min_value` (bốn khoá cuối có `:limit`). Dự án thêm các khoá này vào `lang/<locale>/admin.json`; thiếu khoá thì vẫn hiện câu tiếng Anh. Thông điệp trong JSON của API không đổi.
 
 ## 0.4.2
