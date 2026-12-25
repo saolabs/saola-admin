@@ -434,10 +434,15 @@ fn private(v: Value) -> Response {
     Json(v).into_response().with_header("cache-control", "private, no-store")
 }
 
+/// DB đã có ngôn ngữ nào chưa.
+async fn seeded() -> laravel::Result<bool> {
+    Ok(db::table("saola_locales").select(("code",)).first::<(String,)>().await?.is_some())
+}
+
 /// `GET {prefix}/languages`: trang quản lý ngôn ngữ (lần đầu chưa có ngôn ngữ nào thì project nạp từ điển hạt giống).
 pub async fn page<H: AdminHost>(host: &H, request: &Request, user: &H::User) -> laravel::Result<Response> {
     ensure(host, user, &["languages"], Op::Read).await?;
-    if db::table("saola_locales").select(("code",)).first::<(String,)>().await?.is_none() {
+    if !seeded().await? {
         host.seed_languages().await?;
     }
     let editor = editor(host, user, &token_of(request)).await?;
@@ -499,12 +504,18 @@ pub async fn batch<H: AdminHost>(host: &H, user: &H::User, id: &str, request: &R
     Ok(private(json!({ "preview": out, "editor": editor(host, user, &token).await? })))
 }
 
-/// `GET {prefix}/_dictionary/{locale}`: từ điển giao diện admin cho một ngôn ngữ (đổi ngôn ngữ tại chỗ); chỉ ngôn ngữ đang bật và đã xuất bản.
+/// `GET {prefix}/_dictionary/{locale}`: từ điển giao diện admin cho một ngôn ngữ (đổi ngôn ngữ tại chỗ); chỉ ngôn ngữ đang bật và đã xuất bản, hoặc ngôn ngữ project khai báo khi DB còn trống.
 pub async fn dictionary<H: AdminHost>(host: &H, user: &H::User, locale: &str, request: &Request) -> laravel::Result<Response> {
     if !host.can_access(user).await? {
         return Err(laravel::abort(403));
     }
-    if !ui_locales().await.iter().any(|l| l["code"] == locale) {
+    // DB chưa nạp ngôn ngữ nào (chưa ai mở trang ngôn ngữ): theo danh sách của project, từ điển lấy thẳng từ tệp.
+    let offered = if seeded().await? {
+        ui_locales().await.iter().any(|l| l["code"] == locale)
+    } else {
+        host.locales().await?.list.iter().any(|(code, _)| code == locale)
+    };
+    if !offered {
         return Err(laravel::abort(404));
     }
     let catalogs = laravel::resolve::<ClientCatalogs>().await?;

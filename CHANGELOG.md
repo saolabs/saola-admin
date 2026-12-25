@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.4
+- Đổi ngôn ngữ khung quản trị chạy ngay trên DB mới: khi `saola_locales` còn trống, `GET {prefix}/_dictionary/{locale}` phục vụ các ngôn ngữ trong `AdminHost::locales()` từ tệp `lang/`. Trước đây trả 404 cho tới khi có người mở trang Ngôn ngữ.
+
 ## 0.4.3
 - Form quản lý dịch lỗi ô của `ResourceStore` sang ngôn ngữ giao diện qua khoá `admin.resource.errors.*`: `required`, `taken`, `format`, `invalid`, `max_characters`, `min_characters`, `max_value`, `min_value` (bốn khoá cuối có `:limit`). Dự án thêm các khoá này vào `lang/<locale>/admin.json`; thiếu khoá thì vẫn hiện câu tiếng Anh. Thông điệp trong JSON của API không đổi.
 
