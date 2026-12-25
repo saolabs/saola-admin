@@ -363,3 +363,8 @@
 .sa-admin-notification-close:focus-visible {outline:2px solid currentColor;outline-offset:3px;}
 
 .sa-admin-media-toolbar .sa-admin-media-loading {flex-basis:100%;min-height:1.5em;padding:0;font-size:12px;}
+
+/* iPhone Safari zooms the page when a focused control has text under 16px. */
+@media (max-width: 991.98px) {
+    .saola-admin :is(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=submit], [type=button]), select, textarea, [contenteditable=true]) { font-size: 16px !important; }
+}

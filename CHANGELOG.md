@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.4.6
+- Ô nhập của khung quản trị (giao diện Material và Classic) có chữ 16px khi màn rộng dưới 992px, để Safari trên iPhone không tự phóng to trang lúc chạm vào ô. Màn rộng hơn không đổi.
+
 ## 0.4.5
 - Trang Ngôn ngữ, Thư viện media và thao tác hàng loạt hiện lỗi của máy chủ theo ngôn ngữ giao diện. Dự án thêm vào `lang/<locale>/admin.json`: `resource.errors.bulk`; `media.errors.*` (`missing`, `size`, `type`, `extension`, `image`, `pixels`); `languages.errors.*` (`count`, `locale`, `region`, `duplicate`, `unpublished`, `content_default`, `other_locale`, `confirm`, `params`, `unknown_key`, `duplicate_key`, `bad_key` có `:key`, `json` có `:detail`, `json_limit`, `depth`). Thiếu khoá thì hiện nguyên câu của máy chủ. Thông điệp trong JSON của API không đổi.
 - Thư viện media: tải tệp bị từ chối nay kèm lý do cụ thể (sai loại, quá lớn, phần mở rộng không khớp…); trước đây chỉ có một câu chung.
