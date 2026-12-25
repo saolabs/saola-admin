@@ -12,6 +12,8 @@ export class MediaLibraryForm {
     selected: MediaItem | null = null;
     title = ''; alt = ''; caption = '';
     busy = false; notice = ''; progress = '';
+    /** The server's reasons behind `admin.media.invalid_file`, one per line. */
+    details = '';
     private generation = 0;
     private pending?: AbortController;
     private blocked = false;
@@ -49,6 +51,7 @@ export class MediaLibraryForm {
     }
     async upload(files: File[], fetcher: typeof fetch = fetch): Promise<void> {
         if (!this.editor.permissions.upload || !this.canLeave() || this.blocked) return;
+        this.details = '';
         if (!files.length || files.length > 20 || files.some(file => file.size === 0 || file.size > this.editor.maxBytes || this.imageOnly && !file.type.startsWith('image/'))) { this.notice = 'admin.media.invalid_file'; return; }
         this.status = 'active';
         let uploaded: MediaItem | null = null;
@@ -101,7 +104,7 @@ export class MediaLibraryForm {
     }
     private async request(method: string, path: string, body: unknown, fetcher: typeof fetch): Promise<any | null> {
         const generation = ++this.generation; const pending = new AbortController(); this.pending = pending;
-        this.busy = true; this.notice = '';
+        this.busy = true; this.notice = ''; this.details = '';
         try {
             const multipart = body instanceof FormData;
             const response = await fetcher(this.editor.endpoint + path, {method, credentials: 'same-origin', signal: pending.signal,
@@ -110,7 +113,12 @@ export class MediaLibraryForm {
             if (generation !== this.generation) return null;
             if ([401, 403, 419].includes(response.status)) { this.blocked = true; this.notice = 'admin.media.forbidden'; return null; }
             if (response.status === 409) { this.blocked = true; this.notice = 'admin.media.conflict'; return null; }
-            if ([413, 422].includes(response.status)) { this.notice = 'admin.media.invalid_file'; return null; }
+            if ([413, 422].includes(response.status)) {
+                // a proxy answers 413 with HTML
+                const refusal = await response.json().catch(() => null); if (generation !== this.generation) return null;
+                this.details = Object.values(refusal?.errors || {}).flat().filter(value => typeof value === 'string').join('\n');
+                this.notice = 'admin.media.invalid_file'; return null;
+            }
             if (!response.ok) throw new Error('Media request failed');
             const result = await response.json(); return generation === this.generation ? result : null;
         } catch { if (generation === this.generation) { if (method !== 'GET') this.blocked = true; this.notice = 'admin.media.failed'; } return null; }

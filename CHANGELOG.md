@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.5
+- Trang Ngôn ngữ, Thư viện media và thao tác hàng loạt hiện lỗi của máy chủ theo ngôn ngữ giao diện. Dự án thêm vào `lang/<locale>/admin.json`: `resource.errors.bulk`; `media.errors.*` (`missing`, `size`, `type`, `extension`, `image`, `pixels`); `languages.errors.*` (`count`, `locale`, `region`, `duplicate`, `unpublished`, `content_default`, `other_locale`, `confirm`, `params`, `unknown_key`, `duplicate_key`, `bad_key` có `:key`, `json` có `:detail`, `json_limit`, `depth`). Thiếu khoá thì hiện nguyên câu của máy chủ. Thông điệp trong JSON của API không đổi.
+- Thư viện media: tải tệp bị từ chối nay kèm lý do cụ thể (sai loại, quá lớn, phần mở rộng không khớp…); trước đây chỉ có một câu chung.
+
 ## 0.4.4
 - Đổi ngôn ngữ khung quản trị chạy ngay trên DB mới: khi `saola_locales` còn trống, `GET {prefix}/_dictionary/{locale}` phục vụ các ngôn ngữ trong `AdminHost::locales()` từ tệp `lang/`. Trước đây trả 404 cho tới khi có người mở trang Ngôn ngữ.
 

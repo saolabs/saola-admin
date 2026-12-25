@@ -2,6 +2,7 @@ import type {} from '../contracts/admin';
 import type { Application, View } from '@saolabs/client';
 import { bindViewState } from './binding';
 import {noticeFeedback} from '../feedback';
+import {fieldError} from '../field-errors';
 export interface LanguagesProps {
     editor: any;
 }
@@ -39,7 +40,7 @@ export function bindLanguages(view: View, App: Application, readProps: () => Lan
         binding.set("selectedLocale", form.selectedLocale);
         binding.set("baseline", form.baseline);
         binding.set("fileName", form.fileName);
-        feedback(form.notice, undefined, form.details);
+        feedback(form.notice, undefined, fieldError(form.details, (name, replace, fallback) => App.Helper.text(name, replace, fallback)));
         binding.set("preview", form.preview);
         binding.set("changes", form.changes);
     }

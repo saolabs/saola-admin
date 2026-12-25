@@ -2,6 +2,7 @@ import type {} from '../contracts/admin';
 import type { Application, View } from '@saolabs/client';
 import { bindViewState } from './binding';
 import {noticeFeedback} from '../feedback';
+import {fieldError} from '../field-errors';
 export interface MediaLibraryProps {
     editor: any;
     picker: boolean;
@@ -45,7 +46,7 @@ export function bindMediaLibrary(view: View, App: Application, readProps: () => 
         binding.set("busy", form.busy);
         binding.set("dirty", form.dirty);
         binding.set("canSave", form.canSave);
-        feedback(form.notice);
+        feedback(form.notice, undefined, form.notice === 'admin.media.invalid_file' ? fieldError(form.details, (name, replace, fallback) => App.Helper.text(name, replace, fallback)) : '');
         binding.set("progress", form.progress);
         binding.set("total", form.total);
         binding.set("page", form.page);
